@@ -22,8 +22,7 @@
     "Spurhalteassistent",
     "Panoramadach",
     "20″ Leichtmetallfelgen"
-   ],
-   "body": "SUV"
+   ]
   },
   {
    "id": "land-rover-range-rover-sport-tdv6-hse-dynamic-2018",
@@ -43,8 +42,7 @@
    "ausstattung": [
     "Panoramadach",
     "22″ Leichtmetallfelgen"
-   ],
-   "body": "SUV"
+   ]
   },
   {
    "id": "audi-s6-tdi-2019",
@@ -68,8 +66,7 @@
     "Head-up-Display",
     "Standheizung",
     "Panoramadach"
-   ],
-   "body": "Limousine & Kombi"
+   ]
   },
   {
    "id": "land-rover-range-rover-velar-d300-r-dynamic-2022",
@@ -90,8 +87,7 @@
     "Vollausstattung",
     "Panoramadach",
     "22″ Leichtmetallfelgen"
-   ],
-   "body": "SUV"
+   ]
   },
   {
    "id": "maserati-levante-3-0d-q4-2016",
@@ -116,8 +112,7 @@
     "Skyhook-Fahrwerk",
     "21″ Leichtmetallfelgen"
    ],
-   "hero": true,
-   "body": "SUV"
+   "hero": true
   },
   {
    "id": "hyundai-i30-1-5-hybrid-dct-2023",
@@ -140,8 +135,7 @@
     "Spurhalteassistent",
     "Sitzheizung",
     "17″ Leichtmetallfelgen"
-   ],
-   "body": "Kompakt"
+   ]
   },
   {
    "id": "mercedes-benz-s350d-bluetec-4matic-amg-2011",
@@ -165,8 +159,7 @@
     "Airmatic-Luftfederung",
     "Schiebedach",
     "19″ Leichtmetallfelgen"
-   ],
-   "body": "Limousine & Kombi"
+   ]
   },
   {
    "id": "mercedes-benz-sprinter-308-cdi-automatik-2001",
@@ -186,8 +179,7 @@
    "ausstattung": [
     "Imbisswagen-Ausbau",
     "Verkaufswagen"
-   ],
-   "body": "Transporter"
+   ]
   },
   {
    "id": "opel-adam-1-0-jam-2014",
@@ -209,8 +201,7 @@
     "Navigation",
     "Klimaanlage",
     "15″ Leichtmetallfelgen"
-   ],
-   "body": "Kompakt"
+   ]
   }
  ]
 }
