@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const V = '1796001100';
+const V = '1796001300';
 // KMC Motors · Richtung A „Studio“: baut Startseite + Fahrzeugseiten aus cars.json und konfiguration.json.
 //   node bauen.mjs <repo-ordner> <ausgabe-ordner>
 import fs from 'node:fs';
@@ -128,23 +128,25 @@ function held() {
 }
 
 function startseite() {
+  const heldAuto = autos.find((a) => a.hero);
   const sortiert = [...autos.filter((a) => a.img || a.media?.poster || a.media?.gallery?.length), ...autos.filter((a) => !(a.img || a.media?.poster || a.media?.gallery?.length))];
   const erste = sortiert.slice(0, 3);
   const rest = sortiert.slice(3);
   const beispiele = autos.filter(istBeispiel).length;
   const hinweis = beispiele ? `<p class="sec__note">${beispiele === autos.length ? 'Beispielfahrzeuge, abgebildet mit einem Demo-Modell. Hier erscheinen später die echten Fahrzeuge aus dem Bestand.' : 'Einige Fahrzeuge sind Beispiele.'}</p>` : `<p class="sec__note">Eine Auswahl aus unserem Bestand. Alle Fahrzeuge und Fotos finden Sie bei mobile.de.</p>`;
   const body = `<main id="inhalt">
-<section aria-labelledby="held-titel">
-<div class="wrap">
-<div class="hero__grid">
+<section class="held" aria-labelledby="held-titel">
+<video class="held__video" poster="${HELD_VIDEO.poster}" autoplay muted loop playsinline preload="auto" aria-hidden="true" data-held-video><source src="${HELD_VIDEO.src}" type="video/mp4"></video>
+<div class="held__schatten" aria-hidden="true"></div>
+<div class="wrap held__in">
 <h1 id="held-titel" class="hero__h"><b>Gebrauchtwagen in Köln.</b>Garantie bis 24 Monate.</h1>
 <div class="hero__row">
 <div><p>Besichtigung, Probefahrt, Kaufvertrag und Übergabe an einem Ort: ${esc(strasseLang)}, ${esc(B.ort)}.</p><p class="offen" data-offen hidden><i></i><span></span></p></div>
 <div class="hero__cta"><a class="btn btn--lg" href="#bestand">Bestand ansehen</a><a class="link" href="${wa('Hallo KMC Motors, ich möchte eine Besichtigung vereinbaren.')}"><span>Besichtigung anfragen</span>${PFEIL}</a></div>
 </div>
 </div>
-</div>
-${held()}
+${heldAuto ? `<a class="held__auto" href="fahrzeug/${slug(heldAuto.id)}/"><span>Im Video · gerade im Bestand</span><em><b>${esc(heldAuto.model)}</b> · ${esc(heldAuto.price)}</em></a>` : ''}
+</section>
 <div class="wrap">
 <p class="claim">Auf Wunsch mit <b>DEKRA-Siegel</b> und Fahrzeugzustandsbericht. Beratung auf <b>Deutsch, Türkçe und English</b>, von Montag bis Samstag.</p>
 </div>
