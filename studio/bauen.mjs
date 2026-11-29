@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const V = '1795642000';
+const V = '1796001100';
 // KMC Motors · Richtung A „Studio“: baut Startseite + Fahrzeugseiten aus cars.json und konfiguration.json.
 //   node bauen.mjs <repo-ordner> <ausgabe-ordner>
 import fs from 'node:fs';
@@ -16,6 +16,7 @@ const slug = (x) => String(x).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 
 const strasseLang = B.strasse.replace(/str\.\s*/i, 'straße ');
 const adresseQ = enc(`${B.strasse}, ${B.plz} ${B.ort}`);
 const wa = (t) => `https://wa.me/${B.whatsappLink}?text=${enc(t)}`;
+const TAGNR = { Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6, Sunday: 0 };
 const TAGE = { Monday: 'Mo', Tuesday: 'Di', Wednesday: 'Mi', Thursday: 'Do', Friday: 'Fr', Saturday: 'Sa', Sunday: 'So' };
 const zeitText = (v, b) => `${v.replace(':00', '')}–${b.replace(':00', '')} Uhr`;
 const oeffnung = cfg.betrieb.oeffnungszeiten.map((o) => {
@@ -81,13 +82,16 @@ function leiste() {
 }
 
 const istBeispiel = (a) => a.sample !== false;
+const zahl = (x) => +String(x || '').replace(/[^\d]/g, '') || 0;
+const ezWert = (a) => { const [m, y] = String(a.year).split('/'); return +y * 12 + +m; };
+const datenAttr = (a, i) => ` data-body="${esc(a.body || '')}" data-p="${zahl(a.price)}" data-km="${zahl(a.km)}" data-ez="${ezWert(a)}" data-o="${i}"`;
 const bild = (basis, src) => `${basis}${src}`;
 const waAuto = (a) => wa(`Hallo KMC Motors, ich interessiere mich für den ${a.model}${istBeispiel(a) ? ' (Beispielfahrzeug)' : ''}, ${a.price}, Fahrzeug-ID ${a.id}. Wann kann ich ihn ansehen?`);
 const ezJahr = (a) => a.year;
 
-function karteOhneFoto(a) {
+function karteOhneFoto(a, i = 0) {
   const zeilen = [['Erstzulassung', a.year], ['Kilometerstand', a.km], ['Leistung', a.power], ['Kraftstoff', a.fuel], ['Getriebe', a.gearbox]].filter(([, v]) => v);
-  return `<article class="car">
+  return `<article class="car"${datenAttr(a, i)}${i >= 3 ? ' hidden' : ''}>
 <a class="car__img car__img--leer" href="fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true"><img src="assets/logo/kmc-zeichen-kupfer.svg" alt="" width="946" height="182"><span>Neu eingetroffen · Fotos folgen</span></a>
 <p class="car__tag">${esc(a.make)} · EZ ${esc(a.year)}</p>
 <h3><a href="fahrzeug/${slug(a.id)}/">${esc(a.model)}</a></h3>
@@ -97,11 +101,11 @@ function karteOhneFoto(a) {
 </article>`;
 }
 
-function karte(a) {
+function karte(a, i = 0) {
   const p = a.img ? { src: a.imgS, alt: `${a.model}, Foto aus dem Inserat` } : (a.media?.poster || a.media?.gallery?.[0] || null);
-  if (!p) return karteOhneFoto(a);
+  if (!p) return karteOhneFoto(a, i);
   const zeilen = [['Erstzulassung', a.year], ['Kilometerstand', a.km], ['Leistung', a.power], ['Kraftstoff', a.fuel], ['Getriebe', a.gearbox]].filter(([, v]) => v);
-  return `<article class="car">
+  return `<article class="car"${datenAttr(a, i)}${i >= 3 ? ' hidden' : ''}>
 <a class="car__img${a.img ? ' car__img--foto' : ''}" href="fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true"><img src="${a.img ? p.src : bild('', p.src)}" alt="${esc(p.alt || a.model)}" loading="lazy"></a>
 <p class="car__tag">${istBeispiel(a) ? 'Beispielfahrzeug' : `${esc(a.make)} · EZ ${esc(a.year)}`}</p>
 <h3><a href="fahrzeug/${slug(a.id)}/">${esc(a.model)}</a></h3>
@@ -135,7 +139,7 @@ function startseite() {
 <div class="hero__grid">
 <h1 id="held-titel" class="hero__h"><b>Gebrauchtwagen in Köln.</b>Garantie bis 24 Monate.</h1>
 <div class="hero__row">
-<p>Besichtigung, Probefahrt, Kaufvertrag und Übergabe an einem Ort: ${esc(strasseLang)}, ${esc(B.ort)}.</p>
+<div><p>Besichtigung, Probefahrt, Kaufvertrag und Übergabe an einem Ort: ${esc(strasseLang)}, ${esc(B.ort)}.</p><p class="offen" data-offen hidden><i></i><span></span></p></div>
 <div class="hero__cta"><a class="btn btn--lg" href="#bestand">Bestand ansehen</a><a class="link" href="${wa('Hallo KMC Motors, ich möchte eine Besichtigung vereinbaren.')}"><span>Besichtigung anfragen</span>${PFEIL}</a></div>
 </div>
 </div>
@@ -150,13 +154,15 @@ ${held()}
 <div class="wrap">
 <div class="sec__head"><h2 id="bestand-titel" class="h2">Im Bestand.</h2><a class="link" href="${esc(B.mobilede)}"><span>Ganzer Bestand bei mobile.de</span>${PFEIL}</a></div>
 ${hinweis}
-<div class="cars">
-${erste.map(karte).join('\n')}
+<div class="filter">
+<div class="filter__seg" role="group" aria-label="Nach Fahrzeugart filtern">${['Alle', ...new Set(sortiert.map((a) => a.body).filter(Boolean))].map((b) => `<button type="button" aria-pressed="${b === 'Alle'}" data-art="${esc(b)}">${esc(b)} <span>${b === 'Alle' ? autos.length : autos.filter((a) => a.body === b).length}</span></button>`).join('')}</div>
+<label class="filter__sort">Sortieren <select data-sort><option value="o">Empfehlung</option><option value="pa">Preis aufsteigend</option><option value="pd">Preis absteigend</option><option value="km">Kilometerstand</option><option value="ez">Neueste zuerst</option></select></label>
 </div>
-${rest.length ? `<div class="cars cars--mehr" id="mehr-fahrzeuge" hidden>
-${rest.map(karte).join('\n')}
+<div class="cars" id="fahrzeuge">
+${sortiert.map(karte).join('\n')}
 </div>
-<div class="mehr"><button class="btn btn--ghost btn--lg" type="button" aria-expanded="false" aria-controls="mehr-fahrzeuge" data-mehr data-zu="Weniger anzeigen" data-auf="Mehr anzeigen · ${rest.length} weitere Fahrzeuge">Mehr anzeigen · ${rest.length} weitere Fahrzeuge</button></div>` : ''}
+<p class="leer-hinweis" data-leer hidden>Gerade nichts in dieser Klasse. Oft kommt in wenigen Tagen etwas rein, rufen Sie gern an.</p>
+${rest.length ? `<div class="mehr"><button class="btn btn--ghost btn--lg" type="button" aria-expanded="false" aria-controls="fahrzeuge" data-mehr>Mehr anzeigen · ${rest.length} weitere Fahrzeuge</button></div>` : ''}
 </div>
 </section>
 
@@ -189,9 +195,9 @@ ${rest.map(karte).join('\n')}
 <div class="wrap dark__grid">
 <div>
 <h2 id="kontakt-titel" class="addr"><b>${esc(strasseLang)}</b>${esc(B.plz)} ${esc(B.ort)}</h2>
-<table class="hours"><tbody>
-${oeffnung.map((o) => `<tr><th scope="row">${esc(o.label)}</th><td>${esc(o.zeit)}</td></tr>`).join('\n')}
-<tr><th scope="row">Sonntag und feiertags</th><td>geschlossen</td></tr>
+<table class="hours" data-zeiten="${esc(JSON.stringify(cfg.betrieb.oeffnungszeiten.map((o) => ({ d: o.tage.map((t) => TAGNR[t]), v: o.von, b: o.bis }))))}"><tbody>
+${oeffnung.map((o, i) => `<tr data-tage="${cfg.betrieb.oeffnungszeiten[i].tage.map((t) => TAGNR[t]).join(',')}"><th scope="row">${esc(o.label)}</th><td>${esc(o.zeit)}</td></tr>`).join('\n')}
+<tr data-tage="0"><th scope="row">Sonntag und feiertags</th><td>geschlossen</td></tr>
 </tbody></table>
 <ul class="direct">
 <li><a href="tel:${B.telefonLink}"><span class="direct__k">Anrufen</span><span class="direct__v">${esc(B.telefon)}</span></a></li>
@@ -203,6 +209,18 @@ ${oeffnung.map((o) => `<tr><th scope="row">${esc(o.label)}</th><td>${esc(o.zeit)
 <iframe src="https://maps.google.com/maps?q=${adresseQ}&amp;z=17&amp;hl=de&amp;output=embed" title="Karte: Standort ${esc(B.name)}, ${esc(strasseLang)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
 <a class="btn map__route" href="https://www.google.com/maps/dir/?api=1&amp;destination=${adresseQ}">Route planen</a>
 </div>
+</div>
+<div class="wrap">
+<form class="ask" data-ask="${B.whatsappLink}" aria-labelledby="anfrage-titel">
+<div class="ask__intro"><h3 id="anfrage-titel" class="ask__h"><b>Anfrage.</b>Antwort meist am selben Tag.</h3><p>Sie füllen kurz aus, wir bekommen Ihre Nachricht per WhatsApp. Lieber telefonieren? <a href="tel:${B.telefonLink}">${esc(B.telefon)}</a></p></div>
+<div class="ask__form">
+<fieldset><legend>Worum geht es?</legend><div class="ask__pills">${['Besichtigung', 'Probefahrt', 'Gutachten', 'Kennzeichen', 'TÜV und AU'].map((t, i) => `<button type="button" aria-pressed="${!i}">${t}</button>`).join('')}</div></fieldset>
+<div class="ask__row"><label>Fahrzeug<select name="auto"><option value="">Noch offen</option>${sortiert.map((a) => `<option value="${esc(a.model + ', ' + a.price)}">${esc(a.model)} · ${esc(a.price)}</option>`).join('')}</select></label><label>Wunschtermin<input name="termin" placeholder="z. B. Samstag, 11 Uhr" autocomplete="off"></label></div>
+<div class="ask__row"><label>Ihr Name<input name="name" autocomplete="name"></label><label>Rückrufnummer (optional)<input name="tel" type="tel" autocomplete="tel"></label></div>
+<button class="btn btn--lg" type="submit">Per WhatsApp senden</button>
+<p class="ask__fine">Öffnet WhatsApp mit Ihrer fertigen Nachricht. Die Website speichert nichts.</p>
+</div>
+</form>
 </div>
 </section>
 </main>`;

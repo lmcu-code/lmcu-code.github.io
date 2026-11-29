@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/studio/studio.css?v=1795642000">
+<link rel="stylesheet" href="assets/studio/studio.css?v=1796001100">
 </head>
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -28,7 +28,7 @@
 <div class="hero__grid">
 <h1 id="held-titel" class="hero__h"><b>Gebrauchtwagen in Köln.</b>Garantie bis 24 Monate.</h1>
 <div class="hero__row">
-<p>Besichtigung, Probefahrt, Kaufvertrag und Übergabe an einem Ort: Escherstraße 129, Köln.</p>
+<div><p>Besichtigung, Probefahrt, Kaufvertrag und Übergabe an einem Ort: Escherstraße 129, Köln.</p><p class="offen" data-offen hidden><i></i><span></span></p></div>
 <div class="hero__cta"><a class="btn btn--lg" href="#bestand">Bestand ansehen</a><a class="link" href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20m%C3%B6chte%20eine%20Besichtigung%20vereinbaren."><span>Besichtigung anfragen</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 </div>
 </div>
@@ -43,8 +43,12 @@
 <div class="wrap">
 <div class="sec__head"><h2 id="bestand-titel" class="h2">Im Bestand.</h2><a class="link" href="https://home.mobile.de/AUTOHAUSKMCMOTORSKOELN"><span>Ganzer Bestand bei mobile.de</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 <p class="sec__note">Eine Auswahl aus unserem Bestand. Alle Fahrzeuge und Fotos finden Sie bei mobile.de.</p>
-<div class="cars">
-<article class="car">
+<div class="filter">
+<div class="filter__seg" role="group" aria-label="Nach Fahrzeugart filtern"><button type="button" aria-pressed="true" data-art="Alle">Alle <span>9</span></button><button type="button" aria-pressed="false" data-art="SUV">SUV <span>4</span></button><button type="button" aria-pressed="false" data-art="Kompakt">Kompakt <span>2</span></button><button type="button" aria-pressed="false" data-art="Limousine &amp; Kombi">Limousine &amp; Kombi <span>2</span></button><button type="button" aria-pressed="false" data-art="Transporter">Transporter <span>1</span></button></div>
+<label class="filter__sort">Sortieren <select data-sort><option value="o">Empfehlung</option><option value="pa">Preis aufsteigend</option><option value="pd">Preis absteigend</option><option value="km">Kilometerstand</option><option value="ez">Neueste zuerst</option></select></label>
+</div>
+<div class="cars" id="fahrzeuge">
+<article class="car" data-body="SUV" data-p="37850" data-km="95000" data-ez="24253" data-o="0">
 <a class="car__img car__img--foto" href="fahrzeug/mercedes-benz-glc400d-4matic-amg-night-2021/" tabindex="-1" aria-hidden="true"><img src="https://img.classistatic.de/api/v1/mo-prod/images/83/83246de8-bc69-4737-9939-e0d619936bf0?rule=mo-640" alt="Mercedes-Benz GLC400d 4MATIC AMG Night, Foto aus dem Inserat" loading="lazy"></a>
 <p class="car__tag">Mercedes-Benz · EZ 01/2021</p>
 <h3><a href="fahrzeug/mercedes-benz-glc400d-4matic-amg-night-2021/">Mercedes-Benz GLC400d 4MATIC AMG Night</a></h3>
@@ -52,7 +56,7 @@
 <dl class="spec"><div><dt>Erstzulassung</dt><dd>01/2021</dd></div><div><dt>Kilometerstand</dt><dd>95.000 km</dd></div><div><dt>Leistung</dt><dd>243 kW (330 PS)</dd></div><div><dt>Kraftstoff</dt><dd>Diesel</dd></div></dl>
 <div class="car__act"><a class="btn" href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Mercedes-Benz%20GLC400d%204MATIC%20AMG%20Night%2C%2037.850%20%E2%82%AC%2C%20Fahrzeug-ID%20mercedes-benz-glc400d-4matic-amg-night-2021.%20Wann%20kann%20ich%20ihn%20ansehen%3F">Anfragen</a><a class="link" href="fahrzeug/mercedes-benz-glc400d-4matic-amg-night-2021/"><span>Datenblatt</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 </article>
-<article class="car">
+<article class="car" data-body="SUV" data-p="40850" data-km="52000" data-ez="24217" data-o="1">
 <a class="car__img car__img--foto" href="fahrzeug/land-rover-range-rover-sport-tdv6-hse-dynamic-2018/" tabindex="-1" aria-hidden="true"><img src="https://img.classistatic.de/api/v1/mo-prod/images/e6/e6d7cf85-3673-4066-80ce-ffc2cb9d6795?rule=mo-640" alt="Land Rover Range Rover Sport TDV6 HSE Dynamic, Foto aus dem Inserat" loading="lazy"></a>
 <p class="car__tag">Land Rover · EZ 01/2018</p>
 <h3><a href="fahrzeug/land-rover-range-rover-sport-tdv6-hse-dynamic-2018/">Land Rover Range Rover Sport TDV6 HSE Dynamic</a></h3>
@@ -60,7 +64,7 @@
 <dl class="spec"><div><dt>Erstzulassung</dt><dd>01/2018</dd></div><div><dt>Kilometerstand</dt><dd>52.000 km</dd></div><div><dt>Leistung</dt><dd>190 kW (258 PS)</dd></div><div><dt>Kraftstoff</dt><dd>Diesel</dd></div></dl>
 <div class="car__act"><a class="btn" href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Land%20Rover%20Range%20Rover%20Sport%20TDV6%20HSE%20Dynamic%2C%2040.850%20%E2%82%AC%2C%20Fahrzeug-ID%20land-rover-range-rover-sport-tdv6-hse-dynamic-2018.%20Wann%20kann%20ich%20ihn%20ansehen%3F">Anfragen</a><a class="link" href="fahrzeug/land-rover-range-rover-sport-tdv6-hse-dynamic-2018/"><span>Datenblatt</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 </article>
-<article class="car">
+<article class="car" data-body="SUV" data-p="31850" data-km="120000" data-ez="24275" data-o="2">
 <a class="car__img car__img--foto" href="fahrzeug/land-rover-range-rover-velar-d300-r-dynamic-2022/" tabindex="-1" aria-hidden="true"><img src="https://img.classistatic.de/api/v1/mo-prod/images/c5/c57febd6-33e7-4a2c-8dd0-feb02ea1f486?rule=mo-640" alt="Land Rover Range Rover Velar D300 R-Dynamic, Foto aus dem Inserat" loading="lazy"></a>
 <p class="car__tag">Land Rover · EZ 11/2022</p>
 <h3><a href="fahrzeug/land-rover-range-rover-velar-d300-r-dynamic-2022/">Land Rover Range Rover Velar D300 R-Dynamic</a></h3>
@@ -68,9 +72,7 @@
 <dl class="spec"><div><dt>Erstzulassung</dt><dd>11/2022</dd></div><div><dt>Kilometerstand</dt><dd>120.000 km</dd></div><div><dt>Leistung</dt><dd>221 kW (300 PS)</dd></div><div><dt>Kraftstoff</dt><dd>Diesel</dd></div></dl>
 <div class="car__act"><a class="btn" href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Land%20Rover%20Range%20Rover%20Velar%20D300%20R-Dynamic%2C%2031.850%20%E2%82%AC%2C%20Fahrzeug-ID%20land-rover-range-rover-velar-d300-r-dynamic-2022.%20Wann%20kann%20ich%20ihn%20ansehen%3F">Anfragen</a><a class="link" href="fahrzeug/land-rover-range-rover-velar-d300-r-dynamic-2022/"><span>Datenblatt</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 </article>
-</div>
-<div class="cars cars--mehr" id="mehr-fahrzeuge" hidden>
-<article class="car">
+<article class="car" data-body="SUV" data-p="25850" data-km="188000" data-ez="24202" data-o="3" hidden>
 <a class="car__img car__img--foto" href="fahrzeug/maserati-levante-3-0d-q4-2016/" tabindex="-1" aria-hidden="true"><img src="https://img.classistatic.de/api/v1/mo-prod/images/1a/1ac7067a-241e-473b-aec2-25787de4c726?rule=mo-640" alt="Maserati Levante 3.0d Q4, Foto aus dem Inserat" loading="lazy"></a>
 <p class="car__tag">Maserati · EZ 10/2016</p>
 <h3><a href="fahrzeug/maserati-levante-3-0d-q4-2016/">Maserati Levante 3.0d Q4</a></h3>
@@ -78,7 +80,7 @@
 <dl class="spec"><div><dt>Erstzulassung</dt><dd>10/2016</dd></div><div><dt>Kilometerstand</dt><dd>188.000 km</dd></div><div><dt>Leistung</dt><dd>202 kW (275 PS)</dd></div><div><dt>Kraftstoff</dt><dd>Diesel</dd></div></dl>
 <div class="car__act"><a class="btn" href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Maserati%20Levante%203.0d%20Q4%2C%2025.850%20%E2%82%AC%2C%20Fahrzeug-ID%20maserati-levante-3-0d-q4-2016.%20Wann%20kann%20ich%20ihn%20ansehen%3F">Anfragen</a><a class="link" href="fahrzeug/maserati-levante-3-0d-q4-2016/"><span>Datenblatt</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 </article>
-<article class="car">
+<article class="car" data-body="Kompakt" data-p="16850" data-km="30000" data-ez="24283" data-o="4" hidden>
 <a class="car__img car__img--foto" href="fahrzeug/hyundai-i30-1-5-hybrid-dct-2023/" tabindex="-1" aria-hidden="true"><img src="https://img.classistatic.de/api/v1/mo-prod/images/98/98a4ced7-319e-4e13-bb54-cce21888cd54?rule=mo-640" alt="Hyundai i30 1.5 Hybrid DCT, Foto aus dem Inserat" loading="lazy"></a>
 <p class="car__tag">Hyundai · EZ 07/2023</p>
 <h3><a href="fahrzeug/hyundai-i30-1-5-hybrid-dct-2023/">Hyundai i30 1.5 Hybrid DCT</a></h3>
@@ -86,7 +88,7 @@
 <dl class="spec"><div><dt>Erstzulassung</dt><dd>07/2023</dd></div><div><dt>Kilometerstand</dt><dd>30.000 km</dd></div><div><dt>Leistung</dt><dd>118 kW (160 PS)</dd></div><div><dt>Kraftstoff</dt><dd>Hybrid (Benzin/Elektro)</dd></div><div><dt>Getriebe</dt><dd>Doppelkupplung (DCT)</dd></div></dl>
 <div class="car__act"><a class="btn" href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Hyundai%20i30%201.5%20Hybrid%20DCT%2C%2016.850%20%E2%82%AC%2C%20Fahrzeug-ID%20hyundai-i30-1-5-hybrid-dct-2023.%20Wann%20kann%20ich%20ihn%20ansehen%3F">Anfragen</a><a class="link" href="fahrzeug/hyundai-i30-1-5-hybrid-dct-2023/"><span>Datenblatt</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 </article>
-<article class="car">
+<article class="car" data-body="Limousine &amp; Kombi" data-p="10850" data-km="393000" data-ez="24138" data-o="5" hidden>
 <a class="car__img car__img--foto" href="fahrzeug/mercedes-benz-s350d-bluetec-4matic-amg-2011/" tabindex="-1" aria-hidden="true"><img src="https://img.classistatic.de/api/v1/mo-prod/images/d8/d8ffbb2f-e484-4474-949d-aa45d9dd5d6e?rule=mo-640" alt="Mercedes-Benz S350d BlueTEC 4MATIC AMG, Foto aus dem Inserat" loading="lazy"></a>
 <p class="car__tag">Mercedes-Benz · EZ 06/2011</p>
 <h3><a href="fahrzeug/mercedes-benz-s350d-bluetec-4matic-amg-2011/">Mercedes-Benz S350d BlueTEC 4MATIC AMG</a></h3>
@@ -94,7 +96,7 @@
 <dl class="spec"><div><dt>Erstzulassung</dt><dd>06/2011</dd></div><div><dt>Kilometerstand</dt><dd>393.000 km</dd></div><div><dt>Leistung</dt><dd>190 kW (258 PS)</dd></div><div><dt>Kraftstoff</dt><dd>Diesel</dd></div></dl>
 <div class="car__act"><a class="btn" href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Mercedes-Benz%20S350d%20BlueTEC%204MATIC%20AMG%2C%2010.850%20%E2%82%AC%2C%20Fahrzeug-ID%20mercedes-benz-s350d-bluetec-4matic-amg-2011.%20Wann%20kann%20ich%20ihn%20ansehen%3F">Anfragen</a><a class="link" href="fahrzeug/mercedes-benz-s350d-bluetec-4matic-amg-2011/"><span>Datenblatt</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 </article>
-<article class="car">
+<article class="car" data-body="Transporter" data-p="23850" data-km="182000" data-ez="24020" data-o="6" hidden>
 <a class="car__img car__img--foto" href="fahrzeug/mercedes-benz-sprinter-308-cdi-automatik-2001/" tabindex="-1" aria-hidden="true"><img src="https://img.classistatic.de/api/v1/mo-prod/images/0e/0e7048be-d8e9-4db7-8bbb-246c0427f912?rule=mo-640" alt="Mercedes-Benz Sprinter 308 CDI Automatik, Foto aus dem Inserat" loading="lazy"></a>
 <p class="car__tag">Mercedes-Benz · EZ 08/2001</p>
 <h3><a href="fahrzeug/mercedes-benz-sprinter-308-cdi-automatik-2001/">Mercedes-Benz Sprinter 308 CDI Automatik</a></h3>
@@ -102,7 +104,7 @@
 <dl class="spec"><div><dt>Erstzulassung</dt><dd>08/2001</dd></div><div><dt>Kilometerstand</dt><dd>182.000 km</dd></div><div><dt>Leistung</dt><dd>60 kW (82 PS)</dd></div><div><dt>Kraftstoff</dt><dd>Diesel</dd></div><div><dt>Getriebe</dt><dd>Automatik</dd></div></dl>
 <div class="car__act"><a class="btn" href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Mercedes-Benz%20Sprinter%20308%20CDI%20Automatik%2C%2023.850%20%E2%82%AC%2C%20Fahrzeug-ID%20mercedes-benz-sprinter-308-cdi-automatik-2001.%20Wann%20kann%20ich%20ihn%20ansehen%3F">Anfragen</a><a class="link" href="fahrzeug/mercedes-benz-sprinter-308-cdi-automatik-2001/"><span>Datenblatt</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 </article>
-<article class="car">
+<article class="car" data-body="Kompakt" data-p="5850" data-km="116000" data-ez="24179" data-o="7" hidden>
 <a class="car__img car__img--foto" href="fahrzeug/opel-adam-1-0-jam-2014/" tabindex="-1" aria-hidden="true"><img src="https://img.classistatic.de/api/v1/mo-prod/images/dc/dc04cc1e-5cda-45ae-8576-331cc4a54686?rule=mo-640" alt="Opel Adam 1.0 Jam, Foto aus dem Inserat" loading="lazy"></a>
 <p class="car__tag">Opel · EZ 11/2014</p>
 <h3><a href="fahrzeug/opel-adam-1-0-jam-2014/">Opel Adam 1.0 Jam</a></h3>
@@ -110,7 +112,7 @@
 <dl class="spec"><div><dt>Erstzulassung</dt><dd>11/2014</dd></div><div><dt>Kilometerstand</dt><dd>116.000 km</dd></div><div><dt>Leistung</dt><dd>66 kW (90 PS)</dd></div><div><dt>Kraftstoff</dt><dd>Benzin</dd></div></dl>
 <div class="car__act"><a class="btn" href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Opel%20Adam%201.0%20Jam%2C%205.850%20%E2%82%AC%2C%20Fahrzeug-ID%20opel-adam-1-0-jam-2014.%20Wann%20kann%20ich%20ihn%20ansehen%3F">Anfragen</a><a class="link" href="fahrzeug/opel-adam-1-0-jam-2014/"><span>Datenblatt</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 </article>
-<article class="car">
+<article class="car" data-body="Limousine &amp; Kombi" data-p="34800" data-km="192000" data-ez="24240" data-o="8" hidden>
 <a class="car__img car__img--leer" href="fahrzeug/audi-s6-tdi-2019/" tabindex="-1" aria-hidden="true"><img src="assets/logo/kmc-zeichen-kupfer.svg" alt="" width="946" height="182"><span>Neu eingetroffen · Fotos folgen</span></a>
 <p class="car__tag">Audi · EZ 12/2019</p>
 <h3><a href="fahrzeug/audi-s6-tdi-2019/">Audi S6 TDI</a></h3>
@@ -119,7 +121,8 @@
 <div class="car__act"><a class="btn" href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Audi%20S6%20TDI%2C%2034.800%20%E2%82%AC%2C%20Fahrzeug-ID%20audi-s6-tdi-2019.%20Wann%20kann%20ich%20ihn%20ansehen%3F">Anfragen</a><a class="link" href="fahrzeug/audi-s6-tdi-2019/"><span>Datenblatt</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a></div>
 </article>
 </div>
-<div class="mehr"><button class="btn btn--ghost btn--lg" type="button" aria-expanded="false" aria-controls="mehr-fahrzeuge" data-mehr data-zu="Weniger anzeigen" data-auf="Mehr anzeigen · 6 weitere Fahrzeuge">Mehr anzeigen · 6 weitere Fahrzeuge</button></div>
+<p class="leer-hinweis" data-leer hidden>Gerade nichts in dieser Klasse. Oft kommt in wenigen Tagen etwas rein, rufen Sie gern an.</p>
+<div class="mehr"><button class="btn btn--ghost btn--lg" type="button" aria-expanded="false" aria-controls="fahrzeuge" data-mehr>Mehr anzeigen · 6 weitere Fahrzeuge</button></div>
 </div>
 </section>
 
@@ -152,10 +155,10 @@
 <div class="wrap dark__grid">
 <div>
 <h2 id="kontakt-titel" class="addr"><b>Escherstraße 129</b>50739 Köln</h2>
-<table class="hours"><tbody>
-<tr><th scope="row">Montag bis Freitag</th><td>10–18 Uhr</td></tr>
-<tr><th scope="row">Samstag</th><td>10–16 Uhr</td></tr>
-<tr><th scope="row">Sonntag und feiertags</th><td>geschlossen</td></tr>
+<table class="hours" data-zeiten="[{&quot;d&quot;:[1,2,3,4,5],&quot;v&quot;:&quot;10:00&quot;,&quot;b&quot;:&quot;18:00&quot;},{&quot;d&quot;:[6],&quot;v&quot;:&quot;10:00&quot;,&quot;b&quot;:&quot;16:00&quot;}]"><tbody>
+<tr data-tage="1,2,3,4,5"><th scope="row">Montag bis Freitag</th><td>10–18 Uhr</td></tr>
+<tr data-tage="6"><th scope="row">Samstag</th><td>10–16 Uhr</td></tr>
+<tr data-tage="0"><th scope="row">Sonntag und feiertags</th><td>geschlossen</td></tr>
 </tbody></table>
 <ul class="direct">
 <li><a href="tel:+492212927347513"><span class="direct__k">Anrufen</span><span class="direct__v">0221 2927347513</span></a></li>
@@ -168,6 +171,18 @@
 <a class="btn map__route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Escherstr.%20129%2C%2050739%20K%C3%B6ln">Route planen</a>
 </div>
 </div>
+<div class="wrap">
+<form class="ask" data-ask="4915121181898" aria-labelledby="anfrage-titel">
+<div class="ask__intro"><h3 id="anfrage-titel" class="ask__h"><b>Anfrage.</b>Antwort meist am selben Tag.</h3><p>Sie füllen kurz aus, wir bekommen Ihre Nachricht per WhatsApp. Lieber telefonieren? <a href="tel:+492212927347513">0221 2927347513</a></p></div>
+<div class="ask__form">
+<fieldset><legend>Worum geht es?</legend><div class="ask__pills"><button type="button" aria-pressed="true">Besichtigung</button><button type="button" aria-pressed="false">Probefahrt</button><button type="button" aria-pressed="false">Gutachten</button><button type="button" aria-pressed="false">Kennzeichen</button><button type="button" aria-pressed="false">TÜV und AU</button></div></fieldset>
+<div class="ask__row"><label>Fahrzeug<select name="auto"><option value="">Noch offen</option><option value="Mercedes-Benz GLC400d 4MATIC AMG Night, 37.850 €">Mercedes-Benz GLC400d 4MATIC AMG Night · 37.850 €</option><option value="Land Rover Range Rover Sport TDV6 HSE Dynamic, 40.850 €">Land Rover Range Rover Sport TDV6 HSE Dynamic · 40.850 €</option><option value="Land Rover Range Rover Velar D300 R-Dynamic, 31.850 €">Land Rover Range Rover Velar D300 R-Dynamic · 31.850 €</option><option value="Maserati Levante 3.0d Q4, 25.850 €">Maserati Levante 3.0d Q4 · 25.850 €</option><option value="Hyundai i30 1.5 Hybrid DCT, 16.850 €">Hyundai i30 1.5 Hybrid DCT · 16.850 €</option><option value="Mercedes-Benz S350d BlueTEC 4MATIC AMG, 10.850 €">Mercedes-Benz S350d BlueTEC 4MATIC AMG · 10.850 €</option><option value="Mercedes-Benz Sprinter 308 CDI Automatik, 23.850 €">Mercedes-Benz Sprinter 308 CDI Automatik · 23.850 €</option><option value="Opel Adam 1.0 Jam, 5.850 €">Opel Adam 1.0 Jam · 5.850 €</option><option value="Audi S6 TDI, 34.800 €">Audi S6 TDI · 34.800 €</option></select></label><label>Wunschtermin<input name="termin" placeholder="z. B. Samstag, 11 Uhr" autocomplete="off"></label></div>
+<div class="ask__row"><label>Ihr Name<input name="name" autocomplete="name"></label><label>Rückrufnummer (optional)<input name="tel" type="tel" autocomplete="tel"></label></div>
+<button class="btn btn--lg" type="submit">Per WhatsApp senden</button>
+<p class="ask__fine">Öffnet WhatsApp mit Ihrer fertigen Nachricht. Die Website speichert nichts.</p>
+</div>
+</form>
+</div>
 </section>
 </main>
 <footer class="foot">
@@ -179,6 +194,6 @@
 </footer>
 </div>
 <nav class="dock" aria-label="Schnellkontakt"><a href="tel:+492212927347513">Anrufen</a><a href="https://wa.me/4915121181898?text=Hallo%20KMC%20Motors%2C%20ich%20habe%20eine%20Frage.">WhatsApp</a></nav>
-<script src="assets/studio/studio.js?v=1795642000" defer></script>
+<script src="assets/studio/studio.js?v=1796001100" defer></script>
 </body>
 </html>
