@@ -509,3 +509,13 @@ img{display:block;max-width:100%;height:auto}
 .dock a:last-child{background:linear-gradient(180deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.07) 46%,rgba(255,255,255,.015) 54%,rgba(255,255,255,.06) 100%),var(--glas);color:var(--snow)}
 .filter__seg button[aria-pressed="true"],.ask__pills button[aria-pressed="true"]{--glas:rgba(190,155,98,.14);box-shadow:inset 1px 1px 0 rgba(234,211,164,.55),inset -1px -1px 0 rgba(190,155,98,.18),inset 0 0 0 1px rgba(190,155,98,.22),inset 0 -8px 16px -10px rgba(234,211,164,.25),0 12px 30px -12px rgba(0,0,0,.7)}
 .ask input,.ask select,.filter__sort select{border-radius:14px}
+/* Liquid Glass transparenter (08.12., 09:01) */
+.btn,.dock a,.filter__seg button,.ask__pills button,.dock a:last-child{
+ background:linear-gradient(180deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.03) 46%,rgba(255,255,255,0) 54%,rgba(255,255,255,.035) 100%),var(--glas);
+ -webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);
+}
+.btn:hover,.dock a:hover,.filter__seg button:hover,.ask__pills button:hover{background:linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 46%,rgba(255,255,255,.01) 54%,rgba(255,255,255,.05) 100%),var(--glas)}
+.btn:not(.btn--ghost),.dock a:last-child{--glas:rgba(242,241,236,.045)}
+.btn--ghost,.dock a,.filter__seg button,.ask__pills button{--glas:rgba(255,255,255,.01)}
+.filter__seg button[aria-pressed="true"],.ask__pills button[aria-pressed="true"]{--glas:rgba(190,155,98,.08)}
+.dock{background:rgba(10,10,11,.2)}
