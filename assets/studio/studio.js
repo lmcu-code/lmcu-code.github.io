@@ -14,6 +14,13 @@
     };
     f(); window.addEventListener('scroll', f, { passive: true });
   }
+  /* Liquid Glass: Lichtkante folgt Maus oder Finger */
+  if (!ruhig) document.addEventListener('pointermove', (e) => {
+    const b = e.target.closest?.('.btn, .dock a, .filter__seg button, .ask__pills button');
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mx', `${e.clientX - r.left}px`); b.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }, { passive: true });
   /* Held: Video ruhiger abspielen, Leiste unten erst nach dem Held */
   const hv = document.querySelector('[data-held-video]');
   if (hv) { const r = () => { hv.playbackRate = 0.7; }; r(); hv.addEventListener('loadedmetadata', r); hv.addEventListener('play', r); }
