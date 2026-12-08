@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const V = '1796086400';
+const V = '1796090000';
 // KMC Motors · Richtung A „Studio“: baut Startseite + Fahrzeugseiten aus cars.json und konfiguration.json.
 //   node bauen.mjs <repo-ordner> <ausgabe-ordner>
 import fs from 'node:fs';
@@ -27,7 +27,8 @@ const oeffnung = cfg.betrieb.oeffnungszeiten.map((o) => {
 const ico = (d) => `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}"/></svg>`;
 const PFEIL = ico('M2 8h11M9 4l4 4-4 4');
 
-function rahmen({ basis, titel, beschreibung, body, robots = 'noindex, nofollow' }) {
+const DOMAIN = String(cfg.domain || '').replace(/\/$/, '');
+function rahmen({ basis, titel, beschreibung, body, robots = 'noindex, nofollow', pfad = '', kopfExtra = '' }) {
   return `<!doctype html>
 <html lang="de">
 <head>
@@ -37,6 +38,11 @@ function rahmen({ basis, titel, beschreibung, body, robots = 'noindex, nofollow'
 <meta name="description" content="${esc(beschreibung)}">
 <meta name="robots" content="${robots}">
 <meta name="theme-color" content="#0A0A0B">
+${DOMAIN ? `<link rel="canonical" href="${DOMAIN}/${pfad}">` : ''}
+<meta property="og:title" content="${esc(titel)}">
+<meta property="og:description" content="${esc(beschreibung)}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">${kopfExtra}
 <link rel="icon" href="${basis}assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${basis}assets/apple-touch-icon.png">
 <link rel="preload" href="${basis}assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -88,15 +94,18 @@ const datenAttr = (a, i) => ` data-body="${esc(a.body || '')}" data-p="${zahl(a.
 const bild = (basis, src) => `${basis}${src}`;
 const waAuto = (a) => wa(`Hallo KMC Motors, ich interessiere mich für den ${a.model}${istBeispiel(a) ? ' (Beispielfahrzeug)' : ''}, ${a.price}, Fahrzeug-ID ${a.id}. Wann kann ich ihn ansehen?`);
 const ezJahr = (a) => a.year;
+// Platz im Bestand: erstes Auto groß, zwei daneben halb, Rest in Dritteln
+const platz = (i) => (i === 0 ? ' car--gross' : i < 3 ? ' car--halb' : '');
+// Felder wie in der Zulassungsbescheinigung Teil I: (B) Erstzulassung, (P.2) Leistung, (P.3) Kraftstoff
+const specListe = (a) => `<dl class="spec">${[['B', 'Erstzulassung', a.year], ['', 'Kilometerstand', a.km], ['P.2', 'Leistung', a.power], ['P.3', 'Kraftstoff', a.fuel], ['', 'Getriebe', a.gearbox]].filter(([, , v]) => v).map(([c, k, v]) => `<div><dt>${c ? `<i>${c}</i>` : ''}${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 
 function karteOhneFoto(a, i = 0) {
-  const zeilen = [['Erstzulassung', a.year], ['Kilometerstand', a.km], ['Leistung', a.power], ['Kraftstoff', a.fuel], ['Getriebe', a.gearbox]].filter(([, v]) => v);
-  return `<article class="car"${datenAttr(a, i)}${i >= 3 ? ' hidden' : ''}>
+  return `<article class="car${platz(i)}"${datenAttr(a, i)}${i >= 3 ? ' hidden' : ''}>
 <a class="car__img car__img--leer" href="fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true"><img src="assets/logo/kmc-zeichen-kupfer.svg" alt="" width="946" height="182"><span>Neu eingetroffen · Fotos folgen</span></a>
 <p class="car__tag">${esc(a.make)} · EZ ${esc(a.year)}</p>
 <h3><a href="fahrzeug/${slug(a.id)}/">${esc(a.model)}</a></h3>
 <p class="car__price">${esc(a.price)}</p>
-<dl class="spec">${zeilen.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+${specListe(a)}
 <div class="car__act"><a class="btn" href="${waAuto(a)}">Anfragen</a><a class="link" href="fahrzeug/${slug(a.id)}/"><span>Datenblatt</span>${PFEIL}</a></div>
 </article>`;
 }
@@ -104,17 +113,22 @@ function karteOhneFoto(a, i = 0) {
 function karte(a, i = 0) {
   const p = a.img ? { src: a.imgS, alt: `${a.model}, Foto aus dem Inserat` } : (a.media?.poster || a.media?.gallery?.[0] || null);
   if (!p) return karteOhneFoto(a, i);
-  const zeilen = [['Erstzulassung', a.year], ['Kilometerstand', a.km], ['Leistung', a.power], ['Kraftstoff', a.fuel], ['Getriebe', a.gearbox]].filter(([, v]) => v);
-  return `<article class="car"${datenAttr(a, i)}${i >= 3 ? ' hidden' : ''}>
-<a class="car__img${a.img ? ' car__img--foto' : ''}" href="fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true"><img src="${a.img ? p.src : bild('', p.src)}" alt="${esc(p.alt || a.model)}" loading="lazy"></a>
-<p class="car__tag">${istBeispiel(a) ? 'Beispielfahrzeug' : `${esc(a.make)} · EZ ${esc(a.year)}`}</p>
+  return `<article class="car${platz(i)}"${datenAttr(a, i)}${i >= 3 ? ' hidden' : ''}>
+<a class="car__img${a.img ? ' car__img--foto' : ''}" href="fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true"><img src="${a.img ? (i === 0 ? a.img : p.src) : bild('', p.src)}" data-gross="${a.img ? esc(a.img) : ''}" alt="${esc(p.alt || a.model)}" loading="${i === 0 ? 'eager' : 'lazy'}"><span class="car__ez">EZ ${esc(a.year)}</span></a>
+<p class="car__tag">${istBeispiel(a) ? 'Beispielfahrzeug' : esc(a.make)}</p>
 <h3><a href="fahrzeug/${slug(a.id)}/">${esc(a.model)}</a></h3>
-<p class="car__price">${esc(a.price)}</p>
-<dl class="spec">${zeilen.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+<p class="car__price" data-preis="${zahl(a.price)}">${esc(a.price)}</p>
+${specListe(a)}
 <div class="car__act"><a class="btn" href="${waAuto(a)}">Anfragen</a><a class="link" href="fahrzeug/${slug(a.id)}/"><span>Datenblatt</span>${PFEIL}</a></div>
 </article>`;
 }
 
+const SCHRITTE = [
+  { k: 'Ansehen', d: `Besichtigung in der ${esc(strasseLang)}, Montag bis Samstag.`, bild: 'ablauf-1-besichtigung' },
+  { k: 'Probefahren', d: 'Auf Wunsch mit Kurzzeitkennzeichen.', bild: 'ablauf-2-probefahrt' },
+  { k: 'Unterschreiben', d: 'Auf Wunsch mit DEKRA-Siegel und Garantie bis 24 Monate.', bild: 'ablauf-3-vertrag' },
+  { k: 'Mitnehmen', d: 'Fürs Ausland mit Exportkennzeichen, 14 Tage bis 1 Jahr.', bild: 'ablauf-4-uebergabe' },
+];
 const HELD_VIDEO = { src: 'assets/media/kmc-hero-loop.mp4', poster: 'assets/media/kmc-hero-poster.webp' };
 
 function held() {
@@ -133,23 +147,24 @@ function startseite() {
   const erste = sortiert.slice(0, 3);
   const rest = sortiert.slice(3);
   const beispiele = autos.filter(istBeispiel).length;
+  const preise = autos.map((a) => zahl(a.price)).filter(Boolean);
+  const fmt = (n) => n.toLocaleString('de-DE') + ' €';
+  const preisSpanne = preise.length ? `${fmt(Math.min(...preise))} bis ${fmt(Math.max(...preise))}` : '';
   const hinweis = beispiele ? `<p class="sec__note">${beispiele === autos.length ? 'Beispielfahrzeuge, abgebildet mit einem Demo-Modell. Hier erscheinen später die echten Fahrzeuge aus dem Bestand.' : 'Einige Fahrzeuge sind Beispiele.'}</p>` : `<p class="sec__note">Eine Auswahl aus unserem Bestand. Alle Fahrzeuge und Fotos finden Sie bei mobile.de.</p>`;
   const body = `<main id="inhalt">
 <section class="held" aria-labelledby="held-titel">
 <video class="held__video" poster="${HELD_VIDEO.poster}" autoplay muted loop playsinline preload="auto" aria-hidden="true" data-held-video><source src="${HELD_VIDEO.src}" type="video/mp4"></video>
 <div class="held__schatten" aria-hidden="true"></div>
 <div class="wrap held__in">
-<h1 id="held-titel" class="hero__h"><b>Gebrauchtwagen in Köln.</b>Garantie bis 24 Monate.</h1>
-<div class="hero__row">
-<div><p>Besichtigung, Probefahrt, Kaufvertrag und Übergabe an einem Ort: ${esc(strasseLang)}, ${esc(B.ort)}.</p><p class="offen" data-offen hidden><i></i><span></span></p></div>
-<div class="hero__cta"><a class="btn btn--lg" href="#bestand">Bestand ansehen</a><a class="link" href="${wa('Hallo KMC Motors, ich möchte eine Besichtigung vereinbaren.')}"><span>Besichtigung anfragen</span>${PFEIL}</a></div>
+<h1 id="held-titel" class="hero__h"><span class="zl"><b>Gebrauchtwagen in Köln.</b></span><span class="zl"><span class="metall">Garantie bis 24 Monate.</span></span></h1>
+<div class="hero__row"><a class="btn btn--lg" href="#bestand">Bestand ansehen</a><p class="offen" data-offen hidden><i></i><span></span></p></div>
 </div>
-</div>
-${heldAuto ? `<a class="held__auto" href="fahrzeug/${slug(heldAuto.id)}/"><span>Im Video · gerade im Bestand</span><em><b>${esc(heldAuto.model)}</b> · ${esc(heldAuto.price)}</em></a>` : ''}
+<div class="wrap held__leiste">${heldAuto ? `<a href="fahrzeug/${slug(heldAuto.id)}/"><span>Im Video</span> <b>${esc(heldAuto.model)}</b> · ${esc(heldAuto.price)}</a>` : ''}<span class="held__mehr">${autos.length} Fahrzeuge im Bestand · ${esc(strasseLang)}, ${esc(B.ort)}</span></div>
 </section>
-<div class="wrap">
-<p class="claim">Auf Wunsch mit <b>DEKRA-Siegel</b> und Fahrzeugzustandsbericht. Beratung auf <b>Deutsch, Türkçe und English</b>, von Montag bis Samstag.</p>
-</div>
+
+<section class="pause" aria-label="Was Sie bei uns bekommen">
+<img class="pause__bild" src="assets/media/detail-karosserie.webp" alt="" aria-hidden="true" loading="lazy" data-parallaxe>
+<div class="wrap"><p class="claim" data-lesen>Auf Wunsch mit <b>DEKRA-Siegel</b> und Fahrzeugzustandsbericht. Beratung auf <b>Deutsch, Türkçe und English</b>, von Montag bis Samstag.</p></div>
 </section>
 
 <section id="bestand" class="sec" aria-labelledby="bestand-titel">
@@ -157,7 +172,7 @@ ${heldAuto ? `<a class="held__auto" href="fahrzeug/${slug(heldAuto.id)}/"><span>
 <div class="sec__head"><h2 id="bestand-titel" class="h2">Im Bestand.</h2><a class="link" href="${esc(B.mobilede)}"><span>Ganzer Bestand bei mobile.de</span>${PFEIL}</a></div>
 ${hinweis}
 <div class="filter">
-<div class="filter__seg" role="group" aria-label="Nach Fahrzeugart filtern">${['Alle', ...new Set(sortiert.map((a) => a.body).filter(Boolean))].map((b) => `<button type="button" aria-pressed="${b === 'Alle'}" data-art="${esc(b)}">${esc(b)} <span>${b === 'Alle' ? autos.length : autos.filter((a) => a.body === b).length}</span></button>`).join('')}</div>
+<div class="filter__seg" role="group" aria-label="Nach Fahrzeugart filtern">${['Alle', ...new Set(sortiert.map((a) => a.body).filter(Boolean))].map((b) => `<button type="button" aria-pressed="${b === 'Alle'}" data-art="${esc(b)}">${esc(b)} <span>${b === 'Alle' ? autos.length : autos.filter((a) => a.body === b).length}</span></button>`).join('')}<i class="filter__strich" aria-hidden="true"></i></div>
 <label class="filter__sort">Sortieren <select data-sort><option value="o">Empfehlung</option><option value="pa">Preis aufsteigend</option><option value="pd">Preis absteigend</option><option value="km">Kilometerstand</option><option value="ez">Neueste zuerst</option></select></label>
 </div>
 <div class="cars" id="fahrzeuge">
@@ -171,7 +186,7 @@ ${rest.length ? `<div class="mehr"><button class="btn btn--ghost btn--lg" type="
 <section id="leistungen" class="sec sec--mist" aria-labelledby="leistungen-titel">
 <div class="wrap">
 <h2 id="leistungen-titel" class="h2">Alles an <i>einem Ort.</i></h2>
-<ul class="svc">
+<ul class="svc" data-zeigen-kinder>
 <li><p class="svc__t"><b>DEKRA-Siegel</b> auf Wunsch.</p><p class="svc__d">Unabhängige Prüfung von optischem und technischem Zustand, mit Fahrzeugzustandsbericht.</p></li>
 <li><p class="svc__t"><b>Garantie</b> bis 24 Monate.</p><p class="svc__d">Für Gebrauchtwagen. Die Bedingungen nennen wir Ihnen vor dem Kauf.</p></li>
 <li><p class="svc__t"><b>Gutachten</b> nach einem Unfall.</p><p class="svc__d">Schadenshöhe, Wertminderung, Restwert. Komplette Abwicklung mit der gegnerischen Versicherung.</p></li>
@@ -181,15 +196,18 @@ ${rest.length ? `<div class="mehr"><button class="btn btn--ghost btn--lg" type="
 </div>
 </section>
 
-<section id="ablauf" class="sec" aria-labelledby="ablauf-titel">
+<section id="ablauf" class="sec ablauf" aria-labelledby="ablauf-titel">
 <div class="wrap">
 <h2 id="ablauf-titel" class="h2">So läuft <i>der Kauf.</i></h2>
-<ol class="steps">
-<li><span class="steps__k">Ansehen</span><span class="steps__d">Besichtigung in der ${esc(strasseLang)}</span></li>
-<li><span class="steps__k">Probefahren</span><span class="steps__d">auf Wunsch mit Kurzzeitkennzeichen</span></li>
-<li><span class="steps__k">Unterschreiben</span><span class="steps__d">auf Wunsch mit DEKRA-Siegel und Garantie</span></li>
-<li><span class="steps__k">Mitnehmen</span><span class="steps__d">fürs Ausland mit Exportkennzeichen</span></li>
+<div class="story">
+<div class="story__buehne" aria-hidden="true">
+${SCHRITTE.map((x, i) => `<img src="assets/media/${x.bild}.webp" alt="" loading="lazy" data-schritt-bild="${i}"${i ? '' : ' class="ist-an"'}>`).join('')}
+<div class="story__fort"><i data-fort></i></div>
+</div>
+<ol class="story__liste">
+${SCHRITTE.map((x, i) => `<li data-schritt="${i}"${i ? '' : ' class="ist-an"'}><img class="story__klein" src="assets/media/${x.bild}-800.webp" alt="" loading="lazy" aria-hidden="true"><span class="story__k">${x.k}</span><span class="story__d">${x.d}</span></li>`).join('\n')}
 </ol>
+</div>
 </div>
 </section>
 
@@ -207,9 +225,13 @@ ${oeffnung.map((o, i) => `<tr data-tage="${cfg.betrieb.oeffnungszeiten[i].tage.m
 <li><a href="mailto:${esc(B.email)}"><span class="direct__k">E-Mail</span><span class="direct__v">${esc(B.email)}</span></a></li>
 </ul>
 </div>
-<div class="map map--live">
-<iframe src="https://maps.google.com/maps?q=${adresseQ}&amp;z=17&amp;hl=de&amp;output=embed" title="Karte: Standort ${esc(B.name)}, ${esc(strasseLang)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-<a class="btn map__route" href="https://www.google.com/maps/dir/?api=1&amp;destination=${adresseQ}">Route planen</a>
+<div class="map map--aus" data-karte="https://maps.google.com/maps?q=${adresseQ}&amp;z=17&amp;hl=de&amp;output=embed" data-karte-titel="Karte: Standort ${esc(B.name)}, ${esc(strasseLang)}">
+<div class="map__body">
+<svg class="map__pin" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 40s13-12.6 13-23a13 13 0 0 0-26 0c0 10.4 13 23 13 23z"/><circle cx="22" cy="17" r="4.5"/></svg>
+<p class="map__t">${esc(strasseLang)}<br>${esc(B.plz)} ${esc(B.ort)}</p>
+<p>Die Karte kommt von Google. Sie wird erst geladen, wenn Sie hier klicken. Dabei gehen Daten an Google, mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+<div class="map__act"><button class="btn" type="button" data-karte-laden>Karte laden</button><a class="link" href="https://www.google.com/maps/dir/?api=1&amp;destination=${adresseQ}"><span>Route planen</span>${PFEIL}</a></div>
+</div>
 </div>
 </div>
 <div class="wrap">
@@ -231,7 +253,24 @@ ${oeffnung.map((o, i) => `<tr data-tage="${cfg.betrieb.oeffnungszeiten[i].tage.m
     titel: `${B.name} · Gebrauchtwagen in der ${strasseLang}`,
     beschreibung: `${B.name}, ${B.strasse}: Gebrauchtwagen, DEKRA-Siegel auf Wunsch, Garantie bis zu 24 Monate, Kfz-Gutachten, Kennzeichen, TÜV und AU.`,
     body,
+    kopfExtra: `\n<script type="application/ld+json">${JSON.stringify(haendlerDaten()).replace(/</g, '\\u003c')}</script>`,
   });
+}
+
+function haendlerDaten() {
+  const tage = { Monday: 'Monday', Tuesday: 'Tuesday', Wednesday: 'Wednesday', Thursday: 'Thursday', Friday: 'Friday', Saturday: 'Saturday', Sunday: 'Sunday' };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AutoDealer',
+    name: B.name,
+    ...(DOMAIN ? { url: DOMAIN + '/' } : {}),
+    telephone: B.telefonLink,
+    email: B.email,
+    address: { '@type': 'PostalAddress', streetAddress: strasseLang, postalCode: B.plz, addressLocality: B.ort, addressCountry: B.land || 'DE' },
+    openingHoursSpecification: cfg.betrieb.oeffnungszeiten.map((o) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: o.tage.map((t) => tage[t]), opens: o.von, closes: o.bis })),
+    knowsLanguage: cfg.betrieb.sprachen || ['de'],
+    sameAs: [B.mobilede].filter(Boolean),
+  };
 }
 
 function fahrzeugseite(a) {
@@ -276,8 +315,9 @@ ${a.url ? `<p style="margin:24px 0 0"><a class="link" href="${esc(a.url)}"><span
 </main>`;
   return rahmen({
     basis,
-    titel: `${a.model} · ${istBeispiel(a) ? 'Beispielfahrzeug · ' : ''}KMC Motors Köln`,
-    beschreibung: `${a.model}, Erstzulassung ${a.year}, ${a.power}, ${a.km}, ${a.fuel}, ${a.gearbox}, ${a.price}. ${B.name}, ${B.strasse}.`,
+    titel: `${a.model} gebraucht in Köln · ${a.price}${istBeispiel(a) ? ' · Beispielfahrzeug' : ''} | KMC Motors`,
+    pfad: `fahrzeug/${slug(a.id)}/`,
+    beschreibung: `${a.model}, Erstzulassung ${a.year}, ${[a.power, a.km, a.fuel, a.gearbox].filter(Boolean).join(', ')}, ${a.price}. Besichtigung und Probefahrt bei ${B.name}, ${strasseLang}, ${B.plz} ${B.ort}.`,
     body,
   });
 }
@@ -285,4 +325,5 @@ ${a.url ? `<p style="margin:24px 0 0"><a class="link" href="${esc(a.url)}"><span
 const schreib = (p, s) => { const z = path.join(aus, p); fs.mkdirSync(path.dirname(z), { recursive: true }); fs.writeFileSync(z, s); };
 schreib('index.html', startseite());
 for (const a of autos) schreib(`fahrzeug/${slug(a.id)}/index.html`, fahrzeugseite(a));
+if (DOMAIN) schreib('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...autos.map((a) => `fahrzeug/${slug(a.id)}/`), 'impressum.html', 'datenschutz.html'].map((u) => `<url><loc>${DOMAIN}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`gebaut: index.html + ${autos.length} Fahrzeugseiten`);

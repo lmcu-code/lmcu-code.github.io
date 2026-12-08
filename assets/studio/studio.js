@@ -1,10 +1,93 @@
 // KMC Motors · Studio: Kopfzeile beim Scrollen, Bestand ausklappen, Held-Video, Bildwechsel auf der Fahrzeugseite
 (() => {
+  const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js');
   const top = document.querySelector('.top');
+  let letztesY = window.scrollY;
   if (top) {
-    const f = () => top.classList.toggle('is-scrolled', window.scrollY > 8);
+    const f = () => {
+      const y = window.scrollY;
+      top.classList.toggle('is-scrolled', y > 8);
+      top.classList.toggle('ist-weg', !ruhig && y > 400 && y > letztesY + 4 && !document.querySelector('.top:focus-within'));
+      if (y < letztesY - 4 || y < 400) top.classList.remove('ist-weg');
+      letztesY = y;
+    };
     f(); window.addEventListener('scroll', f, { passive: true });
   }
+  /* Held: Video ruhiger abspielen, Leiste unten erst nach dem Held */
+  const hv = document.querySelector('[data-held-video]');
+  if (hv) { const r = () => { hv.playbackRate = 0.7; }; r(); hv.addEventListener('loadedmetadata', r); hv.addEventListener('play', r); }
+  const held = document.querySelector('.held');
+  if (held) new IntersectionObserver(([e]) => document.documentElement.classList.toggle('nach-held', !e.isIntersecting), { rootMargin: '-35% 0px 0px 0px' }).observe(held);
+  else document.documentElement.classList.add('nach-held');
+  /* Held: Zeilen fahren hoch, sobald die Seite steht */
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ist-geladen')));
+  /* Einblenden beim Scrollen */
+  const zeigen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('ist-da'); zeigen.unobserve(e.target); zaehle(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('[data-zeigen-kinder]').forEach((l) => [...l.children].forEach((k, i) => { k.setAttribute('data-zeigen', ''); k.style.setProperty('--i', i % 5); }));
+  document.querySelectorAll('.sec .h2, .sec__head, .filter, .addr, .ask').forEach((el) => el.setAttribute('data-zeigen', ''));
+  document.querySelectorAll('[data-zeigen], .car').forEach((el) => zeigen.observe(el));
+  /* Preise zählen hoch, wenn das Auto ins Bild kommt */
+  function zaehle(el) {
+    const p = el.querySelector?.('[data-preis]');
+    if (!p || ruhig || p.dataset.gezaehlt) return;
+    p.dataset.gezaehlt = '1';
+    const ziel = +p.dataset.preis; if (!ziel) return;
+    const t0 = performance.now(), dauer = 1100;
+    const schritt = (t) => { const x = Math.min(1, (t - t0) / dauer), e = 1 - Math.pow(1 - x, 4); p.textContent = Math.round(ziel * e / 50) * 50 === 0 && x < 1 ? '0 €' : (x < 1 ? Math.round(ziel * e / 10) * 10 : ziel).toLocaleString('de-DE') + ' €'; if (x < 1) requestAnimationFrame(schritt); };
+    requestAnimationFrame(schritt);
+  }
+  /* Pause: Wörter werden beim Scrollen hell, Bild bewegt sich langsamer */
+  const lesen = document.querySelector('[data-lesen]');
+  const woerter = [];
+  if (lesen) {
+    const teile = (knoten) => [...knoten.childNodes].forEach((n) => {
+      if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach((t) => { if (!t) return; if (/^\s+$/.test(t)) f.append(t); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; f.append(s); woerter.push(s); } }); n.replaceWith(f); }
+      else if (n.nodeType === 1) teile(n);
+    });
+    teile(lesen);
+  }
+  const para = document.querySelector('[data-parallaxe]');
+  let geplant = false;
+  const rolle = () => {
+    geplant = false;
+    const h = window.innerHeight;
+    if (lesen && woerter.length) {
+      const r = lesen.getBoundingClientRect();
+      const x = ruhig ? 1 : Math.min(1, Math.max(0, (h * 0.85 - r.top) / (r.height + h * 0.35)));
+      const n = Math.round(x * woerter.length);
+      woerter.forEach((w, i) => w.classList.toggle('an', i < n));
+    }
+    if (para && !ruhig) {
+      const r = para.parentElement.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < h) para.style.transform = `translate3d(0, ${((r.top + r.height / 2 - h / 2) * -0.12).toFixed(1)}px, 0)`;
+    }
+  };
+  window.addEventListener('scroll', () => { if (!geplant) { geplant = true; requestAnimationFrame(rolle); } }, { passive: true });
+  window.addEventListener('resize', rolle); rolle();
+  /* Ablauf: Bild und Fortschritt folgen dem Schritt in der Mitte */
+  const schritte = [...document.querySelectorAll('[data-schritt]')];
+  if (schritte.length) {
+    const bilder = [...document.querySelectorAll('[data-schritt-bild]')];
+    const fort = document.querySelector('[data-fort]');
+    const setze = (n) => {
+      schritte.forEach((s, i) => s.classList.toggle('ist-an', i === n));
+      bilder.forEach((b, i) => b.classList.toggle('ist-an', i === n));
+      if (fort) fort.style.transform = `scaleX(${(n + 1) / schritte.length})`;
+    };
+    const so = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setze(+e.target.dataset.schritt); }), { rootMargin: '-45% 0px -45% 0px' });
+    schritte.forEach((s) => so.observe(s));
+  }
+  /* Karte erst nach Klick (Daten gehen erst dann an Google) */
+  document.querySelector('[data-karte-laden]')?.addEventListener('click', () => {
+    const box = document.querySelector('[data-karte]');
+    const f = document.createElement('iframe');
+    f.src = box.dataset.karte; f.title = box.dataset.karteTitel; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade'; f.allowFullscreen = true;
+    const route = box.querySelector('.map__act .link');
+    box.replaceChildren(f);
+    if (route) { const a = document.createElement('a'); a.className = 'btn map__route'; a.href = route.href; a.textContent = 'Route planen'; box.append(a); }
+    box.classList.replace('map--aus', 'map--an'); box.classList.add('map--live');
+  });
   /* Bestand: Filter, Sortierung, drei zeigen + Mehr anzeigen */
   const raster = document.getElementById('fahrzeuge');
   const mehrBtn = document.querySelector('[data-mehr]');
@@ -15,7 +98,13 @@
     const zeig = (neuAb = -1) => {
       const liste = karten.filter((k) => art === 'Alle' || k.dataset.body === art).sort(cmp[sort]);
       karten.forEach((k) => { k.hidden = true; k.classList.remove('neu'); });
-      liste.forEach((k, i) => { raster.appendChild(k); k.hidden = i >= 3 && !offen; if (neuAb >= 0 && i >= neuAb && !k.hidden) k.classList.add('neu'); });
+      liste.forEach((k, i) => {
+        raster.appendChild(k); k.hidden = i >= 3 && !offen;
+        k.classList.toggle('car--gross', i === 0); k.classList.toggle('car--halb', i === 1 || i === 2);
+        const img = k.querySelector('.car__img img');
+        if (i === 0 && img?.dataset.gross && img.src !== img.dataset.gross) img.src = img.dataset.gross;
+        if (neuAb >= 0 && i >= neuAb && !k.hidden) { k.style.setProperty('--i', i - neuAb); k.classList.add('neu'); zaehle(k); }
+      });
       document.querySelector('[data-leer]').hidden = liste.length > 0;
       if (mehrBtn) {
         mehrBtn.parentElement.hidden = liste.length <= 3;
@@ -23,7 +112,10 @@
         mehrBtn.textContent = offen ? 'Weniger anzeigen' : `Mehr anzeigen · ${liste.length - 3} ${liste.length - 3 === 1 ? 'weiteres Fahrzeug' : 'weitere Fahrzeuge'}`;
       }
     };
-    document.querySelectorAll('[data-art]').forEach((b, _, alle) => b.addEventListener('click', () => { art = b.dataset.art; alle.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); zeig(0); }));
+    const strich = document.querySelector('.filter__strich');
+    const zieh = () => { const b = document.querySelector('[data-art][aria-pressed="true"]'); if (!strich || !b) return; strich.style.width = b.offsetWidth + 'px'; strich.style.transform = `translateX(${b.offsetLeft}px)`; };
+    zieh(); window.addEventListener('resize', zieh);
+    document.querySelectorAll('[data-art]').forEach((b, _, alle) => b.addEventListener('click', () => { art = b.dataset.art; alle.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); zieh(); zeig(0); }));
     document.querySelector('[data-sort]')?.addEventListener('change', (e) => { sort = e.target.value; zeig(0); });
     mehrBtn?.addEventListener('click', () => { offen = !offen; zeig(offen ? 3 : -1); if (!offen) raster.closest('.sec').scrollIntoView({ behavior: 'smooth' }); });
   }
