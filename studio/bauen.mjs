@@ -123,6 +123,15 @@ ${specListe(a)}
 </article>`;
 }
 
+// Ablauf als Linien-Grafik statt Fotos (Kundenwunsch: minimalistisch). pathLength=1 lässt jede Linie sich selbst zeichnen.
+const Z = (d, k = 'l', v = 0) => `<path class="${k} zieh" pathLength="1" style="--d:${v}ms" d="${d}"/>`;
+const TICKS = Array.from({ length: 24 }, (_, i) => { const w = (i / 24) * Math.PI * 2 - Math.PI / 2, c = Math.cos(w), sn = Math.sin(w); return `<line class="tick" style="--d:${400 + i * 45}ms" x1="${(480 + c * 68).toFixed(1)}" y1="${(200 + sn * 68).toFixed(1)}" x2="${(480 + c * 84).toFixed(1)}" y2="${(200 + sn * 84).toFixed(1)}"/>`; }).join('');
+const SZENEN = [
+  `${Z('M40 120H600')}${Z('M40 290H600', 'l', 80)}${Z('M170 40V360', 'l', 160)}${Z('M470 40V360', 'l', 240)}${Z('M40 205H600', 'g', 300)}<text x="48" y="194">Escherstraße</text><g class="pin"><path class="g" d="M400 205c0 0-26-29-26-47a26 26 0 0 1 52 0c0 18-26 47-26 47z"/><circle class="g" cx="400" cy="158" r="8"/></g><circle class="welle" cx="400" cy="205" r="6"/><text x="440" y="150" class="hell">129</text>`,
+  `${Z('M40 96H600', 'l')}${Z('M120 380L306 96', 'l', 100)}${Z('M520 380L334 96', 'l', 200)}<path class="mitte" d="M320 380L320 100"/><text x="48" y="64">Kurzzeitkennzeichen · höchstens 5 Tage</text>`,
+  `${Z('M60 60H340V340H60Z')}${Z('M92 112H300', 'l', 150)}${Z('M92 142H280', 'l', 220)}${Z('M92 172H300', 'l', 290)}${Z('M92 202H236', 'l', 360)}${Z('M92 306H300', 'l', 420)}${Z('M96 292c14-30 22-36 30-20s4 22 18 0 14-26 22-6 10 16 24 0 18-14 26 4 14 4 30-8', 'g', 600)}${TICKS}<text x="480" y="208" class="zahl" text-anchor="middle">24</text><text x="480" y="318" text-anchor="middle">Monate Garantie</text>`,
+  `${Z('M200 148a52 52 0 1 0 0.1 0', 'g')}${Z('M200 184a16 16 0 1 0 0.1 0', 'l', 200)}${Z('M252 200H410V224H390V212H370V228H350V200', 'l', 350)}<path class="pfeil" d="M440 200H586"/>${Z('M574 188L588 200L574 212', 'g', 900)}<text x="48" y="330">Exportkennzeichen · 14 Tage bis 1 Jahr</text>`,
+];
 const SCHRITTE = [
   { k: 'Ansehen', d: `Besichtigung in der ${esc(strasseLang)}, Montag bis Samstag.`, bild: 'ablauf-1-besichtigung' },
   { k: 'Probefahren', d: 'Auf Wunsch mit Kurzzeitkennzeichen.', bild: 'ablauf-2-probefahrt' },
@@ -201,11 +210,11 @@ ${rest.length ? `<div class="mehr"><button class="btn btn--ghost btn--lg" type="
 <h2 id="ablauf-titel" class="h2">So läuft <i>der Kauf.</i></h2>
 <div class="story">
 <div class="story__buehne" aria-hidden="true">
-${SCHRITTE.map((x, i) => `<img src="assets/media/${x.bild}.webp" alt="" loading="lazy" data-schritt-bild="${i}"${i ? '' : ' class="ist-an"'}>`).join('')}
+${SZENEN.map((x, i) => `<svg class="szene${i ? '' : ' ist-an'}" viewBox="0 0 640 400" data-schritt-bild="${i}" focusable="false">${x}</svg>`).join('')}
 <div class="story__fort"><i data-fort></i></div>
 </div>
 <ol class="story__liste">
-${SCHRITTE.map((x, i) => `<li data-schritt="${i}"${i ? '' : ' class="ist-an"'}><img class="story__klein" src="assets/media/${x.bild}-800.webp" alt="" loading="lazy" aria-hidden="true"><span class="story__k">${x.k}</span><span class="story__d">${x.d}</span></li>`).join('\n')}
+${SCHRITTE.map((x, i) => `<li data-schritt="${i}"${i ? '' : ' class="ist-an"'}><span class="story__k">${x.k}</span><span class="story__d">${x.d}</span></li>`).join('\n')}
 </ol>
 </div>
 </div>
