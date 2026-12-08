@@ -269,3 +269,42 @@ img{display:block;max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){.held__video{display:none}.held{background:#0B0C0D url(../media/kmc-hero-poster.webp) 62% 55%/cover}}
 @media (max-width:980px){.held{min-height:min(calc(100svh - 84px),760px)}.held__schatten{background:linear-gradient(0deg,var(--paper) 0%,rgba(10,10,11,.78) 42%,rgba(10,10,11,.2) 75%,rgba(10,10,11,.5))}}
 @media (max-width:600px){.held{min-height:calc(100svh - 64px)}.held__video{object-position:58% 50%}.held__in{padding-top:96px;padding-bottom:40px}.held__auto{right:20px;left:20px;top:18px;align-items:flex-start;text-align:left;font-size:15px}}
+/* Gold-Regel (Dez 2026): Gold ist Material, keine Farbe zum Anmalen.
+   Gold nur im Logo, in feinen Metall-Linien, kleinen Markern und Fokus. Kein Text, keine Flächen in Gold. */
+:root{--gold:#BE9B62;--gold-linie:rgba(190,155,98,.22);--metall:linear-gradient(90deg,rgba(142,111,66,0) 0%,#8E6F42 12%,#E4C891 46%,#B48F58 64%,#7A5D35 88%,rgba(122,93,53,0) 100%);--leise:rgba(242,241,236,.56)}
+/* Knöpfe: Elfenbein statt Goldblock */
+.btn{background:var(--snow);color:#0A0A0B;font-weight:600;letter-spacing:-.005em}
+.btn:hover{background:#FFFFFF;color:#000}
+.btn--ghost{background:transparent;color:var(--ink);border:1px solid rgba(242,241,236,.26)}
+.btn--ghost:hover{background:transparent;color:#fff;border-color:var(--snow)}
+.dock a:last-child{background:var(--snow);color:#0A0A0B;border-color:var(--snow)}
+/* Links: feine Goldlinie, Text bleibt hell */
+.link span{border-bottom-width:1px}
+.link .ico{color:var(--ink)}
+.link:hover{color:#fff}.link:hover .ico{color:var(--gold)}
+.top__nav a:hover,.top__tel:hover,.car h3 a:hover,.direct a:hover .direct__k,.held__auto:hover b{color:#fff}
+/* Typo: zweite Zeile leise statt gold */
+.hero__h{color:var(--leise)}
+.h2 i{color:var(--leise)}
+.claim{color:var(--leise)}.claim b{color:var(--ink);font-weight:600}
+.svc__t{color:var(--leise)}.svc__t b{color:var(--ink)}
+.ask__h{color:var(--leise)}
+.dp__price{color:var(--ink)}
+.hours tr.heute th,.hours tr.heute td{color:var(--snow)}
+.hours tr.heute th::after{content:"";display:inline-block;width:6px;height:6px;margin-left:10px;background:var(--gold);transform:rotate(45deg);vertical-align:2px}
+.filter__seg button[aria-pressed="true"] span{color:var(--ink)}
+/* Metall-Linien statt flacher Goldstriche */
+.top.is-scrolled{border-bottom-color:transparent;box-shadow:inset 0 -1px 0 0 transparent}
+.top.is-scrolled::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--metall);opacity:.55}
+.steps{border-top:0;position:relative}
+.steps::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--metall)}
+.steps li::before{top:-4px;width:9px;height:9px;border-radius:0;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 0 5px var(--paper)}
+.mehr,.ask,.foot{border-top-color:transparent;position:relative}
+.mehr::before,.ask::before,.foot::before{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;background:var(--metall);opacity:.5}
+.sheet{border-top-color:var(--line)}
+.map{border-color:var(--line)}
+@media (max-width:600px){.steps{border-left:0}.steps::before{right:auto;bottom:0;width:1px;height:auto;background:linear-gradient(180deg,#8E6F42,#E4C891 40%,#B48F58 70%,rgba(122,93,53,0))}.steps li::before{left:-4px;top:4px}}
+/* Der eine Gold-Moment: zweite Hero-Zeile in gebürstetem Metall */
+.hero__h{background:linear-gradient(100deg,#7E6240 0%,#C9A86F 30%,#EAD3A4 48%,#B8935A 62%,#8A6B43 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero__h b{-webkit-text-fill-color:var(--ink);color:var(--ink)}
+.map__route{background:#0A0A0B;color:var(--snow)}.map__route:hover{background:#000;color:#fff}

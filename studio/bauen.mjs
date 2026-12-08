@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const V = '1796001300';
+const V = '1796086400';
 // KMC Motors · Richtung A „Studio“: baut Startseite + Fahrzeugseiten aus cars.json und konfiguration.json.
 //   node bauen.mjs <repo-ordner> <ausgabe-ordner>
 import fs from 'node:fs';
