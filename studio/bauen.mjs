@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const V = '1796090000';
+const V = '1796180000';
 // KMC Motors · Richtung A „Studio“: baut Startseite + Fahrzeugseiten aus cars.json und konfiguration.json.
 //   node bauen.mjs <repo-ordner> <ausgabe-ordner>
 import fs from 'node:fs';
@@ -28,7 +28,7 @@ const ico = (d) => `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><pat
 const PFEIL = ico('M2 8h11M9 4l4 4-4 4');
 
 const DOMAIN = String(cfg.domain || '').replace(/\/$/, '');
-function rahmen({ basis, titel, beschreibung, body, robots = 'noindex, nofollow', pfad = '', kopfExtra = '' }) {
+function rahmen({ basis, titel, beschreibung, body, robots = 'noindex, nofollow', pfad = '', kopfExtra = '', aktiv = '' }) {
   return `<!doctype html>
 <html lang="de">
 <head>
@@ -51,7 +51,7 @@ ${DOMAIN ? `<link rel="canonical" href="${DOMAIN}/${pfad}">` : ''}
 <body>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="page">
-${kopf(basis)}
+${kopf(basis, aktiv)}
 ${body}
 ${fuss(basis)}
 </div>
@@ -62,13 +62,14 @@ ${leiste()}
 `;
 }
 
-function kopf(basis) {
-  const h = basis ? `${basis}index.html` : '';
+function kopf(basis, aktiv = '') {
+  const h = `${basis}index.html`;
+  const ak = (x) => (aktiv === x ? ' aria-current="page"' : '');
   return `<header class="top">
 <div class="wrap top__in">
 <a class="top__logo" href="${basis || './'}"><img src="${basis}assets/logo/kmc-logo.svg" alt="KMC Motors Köln, zur Startseite" width="946" height="268"></a>
-<nav class="top__nav" aria-label="Hauptnavigation"><a href="${h}#bestand">Bestand</a><a href="${h}#leistungen">Leistungen</a><a href="${h}#ablauf">Ablauf</a><a href="${h}#kontakt">Kontakt</a></nav>
-<div class="top__act"><a class="top__tel" href="tel:${B.telefonLink}">${esc(B.telefon)}</a><a class="btn" href="${wa('Hallo KMC Motors, ich habe eine Frage.')}">Anfragen</a></div>
+<nav class="top__nav" aria-label="Hauptnavigation"><a href="${basis}bestand/"${ak('bestand')}>Bestand</a><a href="${h}#leistungen">Leistungen</a><a href="${h}#ablauf">Ablauf</a><a href="${h}#kontakt">Kontakt</a></nav>
+<div class="top__act"><a class="top__bestand" href="${basis}bestand/"${ak('bestand')}>Bestand</a><a class="top__tel" href="tel:${B.telefonLink}">${esc(B.telefon)}</a><a class="btn" href="${wa('Hallo KMC Motors, ich habe eine Frage.')}">Anfragen</a></div>
 </div>
 </header>`;
 }
@@ -90,7 +91,9 @@ function leiste() {
 const istBeispiel = (a) => a.sample !== false;
 const zahl = (x) => +String(x || '').replace(/[^\d]/g, '') || 0;
 const ezWert = (a) => { const [m, y] = String(a.year).split('/'); return +y * 12 + +m; };
-const datenAttr = (a, i) => ` data-body="${esc(a.body || '')}" data-p="${zahl(a.price)}" data-km="${zahl(a.km)}" data-ez="${ezWert(a)}" data-o="${i}"`;
+const datenAttr = (a, i) => ` data-body="${esc(a.body || '')}" data-fuel="${esc(kraftstoff(a))}" data-q="${esc(`${a.make} ${a.model} ${a.body || ''} ${a.fuel || ''}`.toLowerCase())}" data-p="${zahl(a.price)}" data-km="${zahl(a.km)}" data-ez="${ezWert(a)}" data-o="${i}"`;
+// Kraftstoff für den Filter zusammenfassen: „Hybrid (Benzin/Elektro)“ → „Hybrid“
+const kraftstoff = (a) => (/hybrid/i.test(a.fuel || '') ? 'Hybrid' : /elektro/i.test(a.fuel || '') ? 'Elektro' : a.fuel || '');
 const bild = (basis, src) => `${basis}${src}`;
 const waAuto = (a) => wa(`Hallo KMC Motors, ich interessiere mich für den ${a.model}${istBeispiel(a) ? ' (Beispielfahrzeug)' : ''}, ${a.price}, Fahrzeug-ID ${a.id}. Wann kann ich ihn ansehen?`);
 const ezJahr = (a) => a.year;
@@ -99,27 +102,29 @@ const platz = (i) => (i === 0 ? ' car--gross' : i < 3 ? ' car--halb' : '');
 // Felder wie in der Zulassungsbescheinigung Teil I: (B) Erstzulassung, (P.2) Leistung, (P.3) Kraftstoff
 const specListe = (a) => `<dl class="spec">${[['B', 'Erstzulassung', a.year], ['', 'Kilometerstand', a.km], ['P.2', 'Leistung', a.power], ['P.3', 'Kraftstoff', a.fuel], ['', 'Getriebe', a.gearbox]].filter(([, , v]) => v).map(([c, k, v]) => `<div><dt>${c ? `<i>${c}</i>` : ''}${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 
-function karteOhneFoto(a, i = 0) {
-  return `<article class="car${platz(i)}"${datenAttr(a, i)}${i >= 3 ? ' hidden' : ''}>
-<a class="car__img car__img--leer" href="fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true"><img src="assets/logo/kmc-zeichen-kupfer.svg" alt="" width="946" height="182"><span>Neu eingetroffen · Fotos folgen</span></a>
+// alle = Bestandseite: alle Karten gleich groß, nichts eingeklappt
+function karteOhneFoto(a, i = 0, basis = '', alle = false) {
+  return `<article class="car${alle ? '' : platz(i)}"${datenAttr(a, i)}${!alle && i >= 3 ? ' hidden' : ''}>
+<a class="car__img car__img--leer" href="${basis}fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true"><img src="${basis}assets/logo/kmc-zeichen-kupfer.svg" alt="" width="946" height="182"><span>Neu eingetroffen · Fotos folgen</span></a>
 <p class="car__tag">${esc(a.make)} · EZ ${esc(a.year)}</p>
-<h3><a href="fahrzeug/${slug(a.id)}/">${esc(a.model)}</a></h3>
+<h3><a href="${basis}fahrzeug/${slug(a.id)}/">${esc(a.model)}</a></h3>
 <p class="car__price">${esc(a.price)}</p>
 ${specListe(a)}
-<div class="car__act"><a class="btn" href="${waAuto(a)}">Anfragen</a><a class="link" href="fahrzeug/${slug(a.id)}/"><span>Datenblatt</span>${PFEIL}</a></div>
+<div class="car__act"><a class="btn" href="${waAuto(a)}">Anfragen</a><a class="link" href="${basis}fahrzeug/${slug(a.id)}/"><span>Datenblatt</span>${PFEIL}</a></div>
 </article>`;
 }
 
-function karte(a, i = 0) {
+function karte(a, i = 0, basis = '', alle = false) {
   const p = a.img ? { src: a.imgS, alt: `${a.model}, Foto aus dem Inserat` } : (a.media?.poster || a.media?.gallery?.[0] || null);
-  if (!p) return karteOhneFoto(a, i);
-  return `<article class="car${platz(i)}"${datenAttr(a, i)}${i >= 3 ? ' hidden' : ''}>
-<a class="car__img${a.img ? ' car__img--foto' : ''}" href="fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true"><img src="${a.img ? (i === 0 ? a.img : p.src) : bild('', p.src)}" data-gross="${a.img ? esc(a.img) : ''}" alt="${esc(p.alt || a.model)}" loading="${i === 0 ? 'eager' : 'lazy'}"><span class="car__ez">EZ ${esc(a.year)}</span></a>
+  if (!p) return karteOhneFoto(a, i, basis, alle);
+  const gross = !alle && i === 0;
+  return `<article class="car${alle ? '' : platz(i)}"${datenAttr(a, i)}${!alle && i >= 3 ? ' hidden' : ''}>
+<a class="car__img${a.img ? ' car__img--foto' : ''}" href="${basis}fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true"><img src="${a.img ? (gross ? a.img : p.src) : bild(basis, p.src)}" data-gross="${a.img && !alle ? esc(a.img) : ''}" alt="${esc(p.alt || a.model)}" loading="${(alle ? i < 3 : i === 0) ? 'eager' : 'lazy'}"><span class="car__ez">EZ ${esc(a.year)}</span></a>
 <p class="car__tag">${istBeispiel(a) ? 'Beispielfahrzeug' : esc(a.make)}</p>
-<h3><a href="fahrzeug/${slug(a.id)}/">${esc(a.model)}</a></h3>
+<h3><a href="${basis}fahrzeug/${slug(a.id)}/">${esc(a.model)}</a></h3>
 <p class="car__price" data-preis="${zahl(a.price)}">${esc(a.price)}</p>
 ${specListe(a)}
-<div class="car__act"><a class="btn" href="${waAuto(a)}">Anfragen</a><a class="link" href="fahrzeug/${slug(a.id)}/"><span>Datenblatt</span>${PFEIL}</a></div>
+<div class="car__act"><a class="btn" href="${waAuto(a)}">Anfragen</a><a class="link" href="${basis}fahrzeug/${slug(a.id)}/"><span>Datenblatt</span>${PFEIL}</a></div>
 </article>`;
 }
 
@@ -159,7 +164,7 @@ function startseite() {
   const preise = autos.map((a) => zahl(a.price)).filter(Boolean);
   const fmt = (n) => n.toLocaleString('de-DE') + ' €';
   const preisSpanne = preise.length ? `${fmt(Math.min(...preise))} bis ${fmt(Math.max(...preise))}` : '';
-  const hinweis = beispiele ? `<p class="sec__note">${beispiele === autos.length ? 'Beispielfahrzeuge, abgebildet mit einem Demo-Modell. Hier erscheinen später die echten Fahrzeuge aus dem Bestand.' : 'Einige Fahrzeuge sind Beispiele.'}</p>` : `<p class="sec__note">Eine Auswahl aus unserem Bestand. Alle Fahrzeuge und Fotos finden Sie bei mobile.de.</p>`;
+  const hinweis = beispiele ? `<p class="sec__note">${beispiele === autos.length ? 'Beispielfahrzeuge, abgebildet mit einem Demo-Modell. Hier erscheinen später die echten Fahrzeuge aus dem Bestand.' : 'Einige Fahrzeuge sind Beispiele.'}</p>` : `<p class="sec__note">Eine Auswahl aus unserem Bestand. Alle Fahrzeuge mit Suche und Filtern finden Sie in der Bestandsübersicht.</p>`;
   const body = `<main id="inhalt">
 <section class="held" aria-labelledby="held-titel">
 <video class="held__video" poster="${HELD_VIDEO.poster}" autoplay muted loop playsinline preload="auto" aria-hidden="true" data-held-video><source src="${HELD_VIDEO.src}" type="video/mp4"></video>
@@ -168,7 +173,7 @@ function startseite() {
 <h1 id="held-titel" class="hero__h"><span class="zl"><b>Gebrauchtwagen in Köln.</b></span><span class="zl"><span class="metall">Garantie bis 24 Monate.</span></span></h1>
 <div class="hero__row"><a class="btn btn--lg" href="#bestand">Bestand ansehen</a><p class="offen" data-offen hidden><i></i><span></span></p></div>
 </div>
-<div class="wrap held__leiste">${heldAuto ? `<a href="fahrzeug/${slug(heldAuto.id)}/"><span>Im Video</span> <b>${esc(heldAuto.model)}</b> · ${esc(heldAuto.price)}</a>` : ''}<span class="held__mehr">${autos.length} Fahrzeuge im Bestand · ${esc(strasseLang)}, ${esc(B.ort)}</span></div>
+<div class="wrap held__leiste">${heldAuto ? `<a href="fahrzeug/${slug(heldAuto.id)}/"><span>Im Video</span> <b>${esc(heldAuto.model)}</b> · ${esc(heldAuto.price)}</a>` : ''}<a class="held__mehr" href="bestand/">${autos.length} Fahrzeuge im Bestand · ${esc(strasseLang)}, ${esc(B.ort)}</a></div>
 </section>
 
 <section class="pause" aria-label="Was Sie bei uns bekommen">
@@ -178,14 +183,14 @@ function startseite() {
 
 <section id="bestand" class="sec" aria-labelledby="bestand-titel">
 <div class="wrap">
-<div class="sec__head"><h2 id="bestand-titel" class="h2">Im Bestand.</h2><a class="link" href="${esc(B.mobilede)}"><span>Ganzer Bestand bei mobile.de</span>${PFEIL}</a></div>
+<div class="sec__head"><h2 id="bestand-titel" class="h2">Im Bestand.</h2><a class="link" href="bestand/"><span>Alle ${autos.length} Fahrzeuge ansehen</span>${PFEIL}</a></div>
 ${hinweis}
 <div class="filter">
 <div class="filter__seg" role="group" aria-label="Nach Fahrzeugart filtern">${['Alle', ...new Set(sortiert.map((a) => a.body).filter(Boolean))].map((b) => `<button type="button" aria-pressed="${b === 'Alle'}" data-art="${esc(b)}">${esc(b)} <span>${b === 'Alle' ? autos.length : autos.filter((a) => a.body === b).length}</span></button>`).join('')}<i class="filter__strich" aria-hidden="true"></i></div>
 <label class="filter__sort">Sortieren <select data-sort><option value="o">Empfehlung</option><option value="pa">Preis aufsteigend</option><option value="pd">Preis absteigend</option><option value="km">Kilometerstand</option><option value="ez">Neueste zuerst</option></select></label>
 </div>
 <div class="cars" id="fahrzeuge">
-${sortiert.map(karte).join('\n')}
+${sortiert.map((a, i) => karte(a, i)).join('\n')}
 </div>
 <p class="leer-hinweis" data-leer hidden>Gerade nichts in dieser Klasse. Oft kommt in wenigen Tagen etwas rein, rufen Sie gern an.</p>
 ${rest.length ? `<div class="mehr"><button class="btn btn--ghost btn--lg" type="button" aria-expanded="false" aria-controls="fahrzeuge" data-mehr>Mehr anzeigen · ${rest.length} weitere Fahrzeuge</button></div>` : ''}
@@ -300,7 +305,7 @@ function fahrzeugseite(a) {
   const ausst = a.ausstattung ? a.ausstattung.map((t) => ({ label: t, text: '' })) : (a.hotspots || []).filter((h) => h.text);
   const body = `<main id="inhalt" class="dp">
 <div class="wrap">
-<p class="dp__back"><a class="link" href="${basis}index.html#bestand">${ico('M14 8H3M7 4L3 8l4 4')}<span>Zurück zum Bestand</span></a></p>
+<p class="dp__back"><a class="link" href="${basis}bestand/">${ico('M14 8H3M7 4L3 8l4 4')}<span>Zurück zum Bestand</span></a></p>
 <div class="dp__grid">
 <div class="dp__media">
 <figure class="dp__stage${a.img ? ' dp__stage--foto' : ''}${g[start].leer ? ' dp__stage--leer' : ''}"><img id="dp-bild" src="${g[start].ext ? g[start].src : basis + g[start].src}" alt="${esc(g[start].alt || a.model)}" width="1400"></figure>
@@ -331,8 +336,77 @@ ${a.url ? `<p style="margin:24px 0 0"><a class="link" href="${esc(a.url)}"><span
   });
 }
 
+// Eigene Bestandsseite: nur Autos, alle auf einmal, mit Suche, Filtern und Sortierung (Stand im Link, z. B. bestand/?art=SUV)
+function bestandseite() {
+  const basis = '../';
+  const sortiert = [...autos.filter((a) => a.img || a.media?.poster || a.media?.gallery?.length), ...autos.filter((a) => !(a.img || a.media?.poster || a.media?.gallery?.length))];
+  const preise = autos.map((a) => zahl(a.price)).filter(Boolean);
+  const fmt = (n) => n.toLocaleString('de-DE') + ' €';
+  const arten = [...new Set(sortiert.map((a) => a.body).filter(Boolean))];
+  const stoffe = [...new Set(sortiert.map(kraftstoff).filter(Boolean))];
+  // Preisgrenzen in runden Schritten, nur die, die wirklich etwas aussortieren
+  const grenzen = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000].filter((g) => preise.some((p) => p <= g) && preise.some((p) => p > g));
+  const liste = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Fahrzeugbestand ${B.name}`,
+    numberOfItems: autos.length,
+    itemListElement: sortiert.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.model, ...(DOMAIN ? { url: `${DOMAIN}/fahrzeug/${slug(a.id)}/` } : {}) })),
+  };
+  const body = `<main id="inhalt" class="bs" data-bestand>
+<section class="bs__kopf" aria-labelledby="bs-titel">
+<div class="wrap">
+<p class="bs__ort">${esc(B.name)} · ${esc(strasseLang)}, ${esc(B.ort)}</p>
+<h1 id="bs-titel" class="h2">Unser Bestand. <i>${autos.length} Fahrzeuge.</i></h1>
+<dl class="bs__fakten">
+<div><dt>Preise</dt><dd>${preise.length ? `${fmt(Math.min(...preise))} – ${fmt(Math.max(...preise))}` : 'auf Anfrage'}</dd></div>
+<div><dt>Garantie</dt><dd>bis 24 Monate</dd></div>
+<div><dt>DEKRA-Siegel</dt><dd>auf Wunsch</dd></div>
+<div><dt>Beratung</dt><dd>Deutsch · Türkçe · English</dd></div>
+</dl>
+</div>
+</section>
+
+<section class="bs__liste" aria-label="Fahrzeuge">
+<div class="wrap">
+<form class="bs__werkzeug" role="search" aria-label="Fahrzeuge filtern" data-werkzeug>
+<div class="filter__seg" role="group" aria-label="Nach Fahrzeugart filtern">${['Alle', ...arten].map((b) => `<button type="button" aria-pressed="${b === 'Alle'}" data-art="${esc(b)}">${esc(b)} <span>${b === 'Alle' ? autos.length : autos.filter((a) => a.body === b).length}</span></button>`).join('')}</div>
+<div class="bs__felder">
+<label class="bs__suche"><span>Suche</span><input type="search" name="q" placeholder="Marke oder Modell, z. B. Range Rover" autocomplete="off" enterkeyhint="search" data-feld="q"></label>
+<label><span>Kraftstoff</span><select name="fuel" data-feld="fuel"><option value="">Alle</option>${stoffe.map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join('')}</select></label>
+<label><span>Preis bis</span><select name="max" data-feld="max"><option value="">Egal</option>${grenzen.map((g) => `<option value="${g}">${fmt(g)}</option>`).join('')}</select></label>
+<label><span>Sortieren</span><select name="sort" data-feld="sort"><option value="o">Empfehlung</option><option value="pa">Preis aufsteigend</option><option value="pd">Preis absteigend</option><option value="km">Kilometerstand</option><option value="ez">Neueste zuerst</option></select></label>
+</div>
+<div class="bs__status"><p aria-live="polite" data-treffer>${autos.length} Fahrzeuge</p><button type="reset" class="bs__reset" data-reset hidden>Filter zurücksetzen</button></div>
+</form>
+<div class="cars cars--alle">
+${sortiert.map((a, i) => karte(a, i, basis, true)).join('\n')}
+</div>
+<div class="leer-hinweis" data-leer hidden><p>Dazu haben wir gerade kein Fahrzeug. Oft kommt in wenigen Tagen etwas Passendes rein.</p><button type="button" class="btn btn--ghost" data-reset>Alle Fahrzeuge zeigen</button></div>
+</div>
+</section>
+
+<section class="bs__suchauftrag" aria-labelledby="sa-titel">
+<div class="wrap bs__sa">
+<div><h2 id="sa-titel" class="bs__sa-h">Nicht das Richtige dabei?</h2><p>Sagen Sie uns, was Sie suchen: Marke, Budget, Kilometer. Wir melden uns, sobald etwas Passendes reinkommt.</p></div>
+<div class="bs__sa-act"><a class="btn btn--lg" href="${wa('Hallo KMC Motors, ich suche ein Auto: ')}">Suchauftrag per WhatsApp</a><a class="link" href="${esc(B.mobilede)}"><span>Alle Fotos bei mobile.de</span>${PFEIL}</a></div>
+</div>
+</section>
+</main>`;
+  return rahmen({
+    basis,
+    aktiv: 'bestand',
+    pfad: 'bestand/',
+    titel: `Gebrauchtwagen-Bestand · ${autos.length} Fahrzeuge | ${B.kurz || B.name} Köln`,
+    beschreibung: `Alle ${autos.length} Gebrauchtwagen von ${B.name}${preise.length ? ` von ${fmt(Math.min(...preise))} bis ${fmt(Math.max(...preise))}` : ''}. Garantie bis 24 Monate, DEKRA-Siegel auf Wunsch. ${strasseLang}, ${B.plz} ${B.ort}.`,
+    body,
+    kopfExtra: `\n<script type="application/ld+json">${JSON.stringify(liste).replace(/</g, '\\u003c')}</script>`,
+  });
+}
+
 const schreib = (p, s) => { const z = path.join(aus, p); fs.mkdirSync(path.dirname(z), { recursive: true }); fs.writeFileSync(z, s); };
 schreib('index.html', startseite());
+schreib('bestand/index.html', bestandseite());
 for (const a of autos) schreib(`fahrzeug/${slug(a.id)}/index.html`, fahrzeugseite(a));
-if (DOMAIN) schreib('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...autos.map((a) => `fahrzeug/${slug(a.id)}/`), 'impressum.html', 'datenschutz.html'].map((u) => `<url><loc>${DOMAIN}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-console.log(`gebaut: index.html + ${autos.length} Fahrzeugseiten`);
+if (DOMAIN) schreib('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'bestand/', ...autos.map((a) => `fahrzeug/${slug(a.id)}/`), 'impressum.html', 'datenschutz.html'].map((u) => `<url><loc>${DOMAIN}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+console.log(`gebaut: index.html + bestand/ + ${autos.length} Fahrzeugseiten`);

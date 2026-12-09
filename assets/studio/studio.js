@@ -126,6 +126,56 @@
     document.querySelector('[data-sort]')?.addEventListener('change', (e) => { sort = e.target.value; zeig(0); });
     mehrBtn?.addEventListener('click', () => { offen = !offen; zeig(offen ? 3 : -1); if (!offen) raster.closest('.sec').scrollIntoView({ behavior: 'smooth' }); });
   }
+  /* Bestandsseite: alle Autos, Suche, Art, Kraftstoff, Preis, Sortierung; Stand steht im Link */
+  const bs = document.querySelector('[data-bestand]');
+  if (bs) {
+    const raster = bs.querySelector('.cars--alle');
+    const karten = [...raster.querySelectorAll('.car')];
+    const form = bs.querySelector('[data-werkzeug]');
+    const felder = [...bs.querySelectorAll('[data-feld]')];
+    const artKnoepfe = [...bs.querySelectorAll('[data-art]')];
+    const treffer = bs.querySelector('[data-treffer]');
+    const leer = bs.querySelector('[data-leer]');
+    const reset = bs.querySelector('.bs__status [data-reset]');
+    const cmp = { o: (a, b) => a.dataset.o - b.dataset.o, pa: (a, b) => a.dataset.p - b.dataset.p, pd: (a, b) => b.dataset.p - a.dataset.p, km: (a, b) => a.dataset.km - b.dataset.km, ez: (a, b) => b.dataset.ez - a.dataset.ez };
+    const leerStand = { art: 'Alle', q: '', fuel: '', max: '', sort: 'o' };
+    const st = { ...leerStand };
+    const url = new URLSearchParams(location.search);
+    Object.keys(st).forEach((k) => { if (url.get(k)) st[k] = url.get(k); });
+    if (!artKnoepfe.some((b) => b.dataset.art === st.art)) st.art = 'Alle';
+    if (!cmp[st.sort]) st.sort = 'o';
+    const anzeigen = () => {
+      felder.forEach((f) => { f.value = st[f.dataset.feld]; });
+      artKnoepfe.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.art === st.art)));
+    };
+    const zeig = (anim) => {
+      const q = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const liste = karten.filter((k) => (st.art === 'Alle' || k.dataset.body === st.art)
+        && (!st.fuel || k.dataset.fuel === st.fuel)
+        && (!st.max || +k.dataset.p <= +st.max)
+        && q.every((w) => k.dataset.q.includes(w))).sort(cmp[st.sort]);
+      karten.forEach((k) => { k.hidden = true; k.classList.remove('neu'); });
+      liste.forEach((k, i) => {
+        raster.appendChild(k); k.hidden = false;
+        if (anim) { k.style.setProperty('--i', Math.min(i, 6)); void k.offsetWidth; k.classList.add('neu'); zaehle(k); }
+      });
+      const n = liste.length, aktiv = Object.keys(leerStand).some((k) => k !== 'sort' && st[k] !== leerStand[k]);
+      treffer.textContent = aktiv ? `${n} von ${karten.length} ${karten.length === 1 ? 'Fahrzeug' : 'Fahrzeugen'}` : `${n} ${n === 1 ? 'Fahrzeug' : 'Fahrzeuge'}`;
+      leer.hidden = n > 0; raster.hidden = n === 0;
+      reset.hidden = !aktiv;
+      const neuUrl = new URLSearchParams(Object.entries(st).filter(([k, v]) => v !== leerStand[k]));
+      history.replaceState(null, '', location.pathname + (neuUrl.toString() ? '?' + neuUrl : ''));
+    };
+    artKnoepfe.forEach((b) => b.addEventListener('click', () => { st.art = b.dataset.art; anzeigen(); zeig(true); }));
+    let warte;
+    felder.forEach((f) => f.addEventListener(f.tagName === 'INPUT' ? 'input' : 'change', () => {
+      st[f.dataset.feld] = f.value;
+      clearTimeout(warte); warte = setTimeout(() => zeig(f.tagName !== 'INPUT'), f.tagName === 'INPUT' ? 120 : 0);
+    }));
+    form.addEventListener('submit', (e) => { e.preventDefault(); bs.querySelector('[data-feld="q"]').blur(); });
+    bs.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); Object.assign(st, leerStand); anzeigen(); zeig(true); }));
+    anzeigen(); zeig(false);
+  }
   /* Jetzt geöffnet? (Uhrzeit in Köln) */
   const tab = document.querySelector('[data-zeiten]');
   if (tab) {
