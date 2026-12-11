@@ -120,7 +120,14 @@
     if (hat(n, ' land rover', 'range rover', ' range ')) f.marke = 'land rover';
     // Marke, die wir gerade nicht haben
     if (!f.marke) { const fremd = FREMD.find((m) => new RegExp(` ${m}s? `).test(n)); if (fremd) f.fehltMarke = fremd; }
-    f.modell = W.autos.filter((a) => modellWoerter(a).some((w) => n.includes(' ' + w + ' ') || n.includes(' ' + w)));
+    // Modelle: exakter Name gewinnt sofort, sonst das Auto mit den meisten passenden Wörtern
+    const genau = W.autos.filter((a) => n.trim() === norm(a.model).trim() || n.trim() === norm(a.model.replace(a.make + ' ', '')).trim());
+    if (genau.length) f.modell = genau;
+    else {
+      const punkte = W.autos.map((a) => [a, modellWoerter(a).filter((w) => n.includes(' ' + w + ' ') || n.includes(' ' + w)).length]).filter(([, p]) => p > 0);
+      const best = Math.max(0, ...punkte.map(([, p]) => p));
+      f.modell = punkte.filter(([, p]) => p === best).map(([a]) => a);
+    }
     return f;
   }
   // markante Wörter je Auto: „levante“, „velar“, „glc400d“, „glc“, „s350d“, „i30“, „adam“, „s6“ …
@@ -348,7 +355,7 @@
 
   function terminStart(auto, art) {
     termin = { art, auto: auto || null, schritt: auto ? 'tag' : 'auto' };
-    if (auto) { letzteAutos = [auto]; return [`Gern, ich trage die ${art} für den ${auto.model} mit Ihnen zusammen. Dauert 30 Sekunden.`, { autos: [auto] }, ...tagFrage()]; }
+    if (auto) { letzteAutos = [auto]; const tf = tagFrage(); tf[1] = { chips: [...tf[1].chips, 'Anderes Auto'] }; return [`Gern, ich trage die ${art} für den ${auto.model} mit Ihnen zusammen. Dauert 30 Sekunden.`, { autos: [auto] }, ...tf]; }
     return [`Gern, ich stelle Ihnen kurz ein paar Fragen, dann ist die ${art} fertig angefragt. Welches Auto möchten Sie ${art === 'Probefahrt' ? 'fahren' : 'ansehen'}?`, { chips: W.autos.slice(0, 6).map(kurz) }, 'Oder schreiben Sie Marke oder Modell.'];
   }
 
@@ -362,6 +369,14 @@
       if (kandidaten.length === 1 && (f.modell.length || f.marke || f.art)) { T.auto = kandidaten[0]; T.schritt = 'tag'; letzteAutos = [T.auto]; return [`Der ${T.auto.model}, sehr gute Wahl.`, { autos: [T.auto] }, ...tagFrage()]; }
       if (kandidaten.length > 1 && kandidaten.length < W.autos.length) return ['Welcher davon genau?', { chips: kandidaten.slice(0, 6).map(kurz) }];
       return ['Das Auto habe ich nicht gefunden. Welches meinen Sie?', { chips: W.autos.slice(0, 6).map(kurz) }];
+    }
+    // Anderes Auto gewünscht, während schon nach Tag oder Uhrzeit gefragt wird
+    if ((T.schritt === 'tag' || T.schritt === 'zeit') && !leseTag(n, eingabe.toLowerCase())) {
+      if (hat(n, 'anderes auto', 'anderes fahrzeug', 'anderen wagen')) { T.auto = null; T.schritt = 'auto'; return ['Klar. Welches Auto möchten Sie stattdessen?', { chips: W.autos.slice(0, 6).map(kurz) }]; }
+      const f = sucheVerstehen(n);
+      const k = f.modell.length ? f.modell : (f.marke || f.art ? filtere(f) : []);
+      if (k.length === 1 && k[0] !== T.auto) { T.auto = k[0]; T.schritt = 'tag'; T.tag = null; letzteAutos = [T.auto]; return [`Alles klar, dann der ${T.auto.model}.`, { autos: [T.auto] }, ...tagFrage()]; }
+      if (k.length > 1) { T.schritt = 'auto'; return ['Welcher davon genau?', { chips: k.slice(0, 6).map(kurz) }]; }
     }
     if (T.schritt === 'tag') {
       const d = leseTag(n, eingabe.toLowerCase());
@@ -382,7 +397,7 @@
     }
     if (T.schritt === 'name') {
       const name = eingabe.replace(/^(ich bin|ich heisse|ich heiße|mein name ist|name:?)\s+/i, '').trim().slice(0, 60);
-      if (name.length < 2 || /\d{4,}/.test(name)) return ['Wie darf Herr Kömürcü Sie ansprechen? Einfach Ihren Namen eintippen.'];
+      if (name.length < 2 || /\d/.test(name) || !/\p{L}{2}/u.test(name)) return ['Das sieht nicht nach einem Namen aus. Wie darf Herr Kömürcü Sie ansprechen?'];
       T.name = name.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase()); T.schritt = 'tausch';
       return [`Danke, ${T.name}! Letzte Frage: Möchten Sie ein Auto in Zahlung geben?`, { chips: ['Nein', 'Ja'] }];
     }
