@@ -659,7 +659,7 @@ body{background:var(--paper)}
 /* ===== Helles Design ===== */
 [data-modus="hell"]{color-scheme:light;--paper:#F3F1EC;--mist:#E8E5DE;--ink:#141416;--muted:#5C5F66;--line:#D7D2C8;--stage:#E7E3DB;--night:#ECE9E2;--snow:#141416;--dimlight:#666970;--gold:#9C7A45;--gold-hell:#7E6033;--gold-tief:#6E5530;--gold-linie:rgba(156,122,69,.32);--leise:rgba(20,20,22,.48);--metall:linear-gradient(90deg,rgba(142,111,66,0) 0%,#8E6F42 12%,#C9A86F 46%,#9C7A45 64%,#6E5530 88%,rgba(110,85,48,0) 100%);--flaeche:rgba(20,20,22,.028);--amb-1:rgba(206,170,110,.26);--amb-2:rgba(140,160,190,.2);--amb-3:rgba(214,180,140,.22);--korn:.06}
 /* Bildflächen bleiben dunkel */
-[data-modus="hell"] :is(.held,.pause){color-scheme:dark;--paper:#0A0A0B;--ink:#F2F1EC;--muted:#A3A5AA;--line:#2A2B2F;--snow:#F2F1EC;--leise:rgba(242,241,236,.56);--gold:#BE9B62;--gold-hell:#DDBE8A;color:var(--ink)}
+[data-modus="hell"] .held{color-scheme:dark;--paper:#0A0A0B;--ink:#F2F1EC;--muted:#A3A5AA;--line:#2A2B2F;--snow:#F2F1EC;--leise:rgba(242,241,236,.56);--gold:#BE9B62;--gold-hell:#DDBE8A;color:var(--ink)}
 [data-modus="hell"] .held__schatten{background:linear-gradient(90deg,rgba(10,10,11,.88) 0%,rgba(10,10,11,.6) 42%,rgba(10,10,11,.18) 75%),linear-gradient(0deg,rgba(10,10,11,.9) 0%,rgba(10,10,11,.4) 30%,rgba(10,10,11,0) 60%)}
 [data-modus="hell"] .dark{background:var(--flaeche);color:var(--ink)}
 [data-modus="hell"] .top__nav a:hover,[data-modus="hell"] .top__tel:hover,[data-modus="hell"] .car h3 a:hover,[data-modus="hell"] .direct a:hover .direct__k,[data-modus="hell"] .link:hover,[data-modus="hell"] a:hover{color:#000}
@@ -767,3 +767,12 @@ body{background:var(--paper)}
  .ki-auf .dock{transform:translateY(110%)!important}
 }
 .dp__stage.dp__stage--foto{padding:0}
+/* Pause (DEKRA-Satz) im hellen Modus: gleicher Aufbau, helles Licht */
+[data-modus="hell"] .pause{background:#EEEBE5}
+[data-modus="hell"] .pause__bild{opacity:.5;filter:grayscale(.35) brightness(1.25) contrast(.9)}
+[data-modus="hell"] .pause::after{background:linear-gradient(90deg,rgba(243,241,236,.95) 0%,rgba(243,241,236,.72) 55%,rgba(243,241,236,.45) 100%)}
+[data-modus="hell"].js .pause .claim .w,[data-modus="hell"].js .pause .claim b .w{color:rgba(20,20,22,.16)}
+[data-modus="hell"].js .pause .claim .w.an{color:var(--ink)}
+[data-modus="hell"].js .pause .claim b .w.an{color:#000}
+/* Handy: Assistent-Knopf über dem Video klarer */
+@media (max-width:600px){[data-modus="hell"] .ki-start{background:rgba(243,241,236,.92);color:#141416}}

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const V = '1796270000';
+const V = '1796280000';
 // KMC Motors · Richtung A „Studio“: baut Startseite + Fahrzeugseiten aus cars.json und konfiguration.json.
 //   node bauen.mjs <repo-ordner> <ausgabe-ordner>
 import fs from 'node:fs';
@@ -200,7 +200,7 @@ function startseite() {
   const hinweis = beispiele ? `<p class="sec__note">${beispiele === autos.length ? 'Beispielfahrzeuge, abgebildet mit einem Demo-Modell. Hier erscheinen später die echten Fahrzeuge aus dem Bestand.' : 'Einige Fahrzeuge sind Beispiele.'}</p>` : `<p class="sec__note">Eine Auswahl aus unserem Bestand. Alle Fahrzeuge mit Suche und Filtern finden Sie in der Bestandsübersicht.</p>`;
   const body = `<main id="inhalt">
 <section class="held" aria-labelledby="held-titel">
-<video class="held__video" poster="${HELD_VIDEO.poster}" autoplay muted loop playsinline preload="auto" aria-hidden="true" data-held-video><source src="${HELD_VIDEO.src}" type="video/mp4"></video>
+<video class="held__video" poster="${HELD_VIDEO.poster}" autoplay muted loop playsinline preload="auto" aria-hidden="true" data-held-video><source src="assets/media/kmc-hero-960.mp4" type="video/mp4" media="(max-width:700px)"><source src="assets/media/kmc-hero-1600.mp4" type="video/mp4"></video>
 <div class="held__schatten" aria-hidden="true"></div>
 <div class="wrap held__in">
 <h1 id="held-titel" class="hero__h"><span class="zl"><b>Gebrauchtwagen in Köln.</b></span><span class="zl"><span class="metall">Garantie bis 24 Monate.</span></span></h1>
@@ -226,7 +226,7 @@ ${hinweis}
 ${sortiert.map((a, i) => karte(a, i)).join('\n')}
 </div>
 <p class="leer-hinweis" data-leer hidden>Gerade nichts in dieser Klasse. Oft kommt in wenigen Tagen etwas rein, rufen Sie gern an.</p>
-${rest.length ? `<div class="mehr"><button class="btn btn--ghost btn--lg" type="button" aria-expanded="false" aria-controls="fahrzeuge" data-mehr>Mehr anzeigen · ${rest.length} weitere Fahrzeuge</button></div>` : ''}
+${rest.length ? `<div class="mehr"><a class="btn btn--ghost btn--lg" href="bestand/" data-alle>Alle ${autos.length} Fahrzeuge ansehen</a></div>` : ''}
 </div>
 </section>
 

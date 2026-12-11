@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KMC Motors · Hero: vier Richtungen</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A0A0B">
+<style>
+@font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(../../assets/fonts/hanken-grotesk.woff2) format("woff2")}
+@font-face{font-family:"Red Hat Mono";font-weight:300 700;font-display:swap;src:url(../../assets/studio/red-hat-mono.woff2) format("woff2")}
+@font-face{font-family:"Archivo";font-weight:250 900;font-stretch:100% 125%;font-display:swap;src:url(../../assets/fonts/archivo.woff2) format("woff2")}
+@font-face{font-family:"Zalando Sans Expanded";font-weight:200 900;font-display:swap;src:url(../../assets/fonts/zalando-sans-expanded.woff2) format("woff2")}
+@font-face{font-family:"Michroma";font-display:swap;src:url(../../assets/fonts/michroma.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-display:swap;src:url(../../assets/fonts/instrument-serif-italic.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:normal;font-display:swap;src:url(../../assets/fonts/instrument-serif.woff2) format("woff2")}
+:root{--paper:#0A0A0B;--ink:#F2F1EC;--muted:rgba(242,241,236,.62);--gold:#BE9B62;--gold-hell:#DDBE8A;--mono:"Red Hat Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.2,.7,.1,1)}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font-family:"Hanken Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0}
+a{color:inherit}
+video{display:block}
+.v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.etikett{position:absolute;z-index:20;top:max(16px,env(safe-area-inset-top));right:16px;display:flex;gap:10px;align-items:center;padding:8px 12px 8px 8px;border-radius:999px;background:rgba(10,10,11,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);font:500 13px/1 "Hanken Grotesk",sans-serif}
+.etikett b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#000;font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:600 15px/1 "Hanken Grotesk",sans-serif;text-decoration:none;color:#0A0A0B;background:var(--ink);transition:transform .3s var(--ease)}
+.btn:hover{transform:translateY(-2px)}
+.btn--glas{color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.wahl{position:fixed;z-index:50;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(10,10,11,.7);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14)}
+.wahl a{display:grid;place-items:center;min-width:44px;height:40px;padding:0 14px;border-radius:999px;text-decoration:none;font:600 14px/1 "Hanken Grotesk",sans-serif;color:var(--muted)}
+.wahl a.an{background:var(--ink);color:#000}
+.intro{min-height:60svh;display:grid;place-items:center;text-align:center;padding:64px 24px}
+.intro h1{margin:0;font-size:clamp(28px,4vw,44px);letter-spacing:-.03em}
+.intro p{margin:12px auto 0;max-width:520px;color:var(--muted);line-height:1.5}
+
+/* ===== A · Durchblick: das Video läuft in den Buchstaben, beim Scrollen öffnet sich das Bild ===== */
+#a{height:260svh;position:relative}
+#a .bühne{position:sticky;top:0;height:100svh;overflow:hidden;background:#000}
+#a .maske{position:absolute;inset:0;background:#0A0A0B;color:#fff;mix-blend-mode:multiply;display:grid;place-items:center;will-change:transform}
+#a .wort{font-family:"Archivo",sans-serif;font-weight:900;font-stretch:125%;font-size:min(33vw,58svh);line-height:.8;letter-spacing:-.04em;transform-origin:52% 46%;will-change:transform}
+#a .rand{position:absolute;left:0;right:0;display:flex;justify-content:space-between;gap:16px;padding:0 clamp(20px,4vw,48px);font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);z-index:2;transition:opacity .4s}
+#a .rand--o{top:max(72px,9svh)}#a .rand--u{bottom:max(96px,12svh)}
+#a .rand b{color:var(--gold-hell);font-weight:500}
+#a .danach{position:absolute;inset:auto 0 0 0;z-index:3;padding:0 clamp(20px,4vw,48px) max(110px,14svh);opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease),transform .8s var(--ease);background:linear-gradient(0deg,rgba(10,10,11,.85),transparent);padding-top:120px}
+#a.offen .danach{opacity:1;transform:none}
+#a .danach h2{margin:0 0 22px;font-family:"Archivo",sans-serif;font-stretch:125%;font-weight:800;font-size:clamp(30px,5vw,64px);line-height:.95;letter-spacing:-.03em;text-transform:uppercase}
+#a .danach h2 span{color:var(--gold-hell);font-weight:300}
+#a .hinweis{position:absolute;left:50%;bottom:max(150px,18svh);transform:translateX(-50%);z-index:3;font:500 11px var(--mono);letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+
+/* ===== B · Gegenlicht: riesige Schrift invertiert sich mit dem Video, darunter läuft der echte Bestand ===== */
+#b{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000}
+#b .v{filter:saturate(.9) contrast(1.05)}
+#b .schleier{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(0,0,0,.55))}
+#b .titel{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);z-index:2;mix-blend-mode:difference;color:#fff;padding:0 clamp(12px,2vw,28px);pointer-events:none}
+#b .titel div{font-family:"Zalando Sans Expanded",sans-serif;font-weight:900;text-transform:uppercase;line-height:.84;letter-spacing:-.04em;white-space:nowrap;font-size:12vw;overflow:hidden}
+#b .titel div:nth-child(2){text-align:right;font-weight:200}
+#b .titel span{display:inline-block;transform:translateY(105%);transition:transform 1.1s var(--ease)}
+#b.da .titel span{transform:none}
+#b .titel div:nth-child(2) span{transition-delay:.12s}
+#b .zeile{position:absolute;z-index:3;left:clamp(20px,4vw,48px);right:clamp(20px,4vw,48px);bottom:calc(max(96px,12svh) + 52px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
+#b .zeile p{margin:0;font-family:"Instrument Serif",serif;font-style:italic;font-size:clamp(22px,2.4vw,32px);line-height:1.15;max-width:520px}
+#b .zeile p small{display:block;margin-top:6px;font:500 12px/1.4 var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#b .band{position:absolute;z-index:3;left:0;right:0;bottom:max(76px,9svh);border-top:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);background:rgba(10,10,11,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow:hidden;white-space:nowrap}
+#b .band__in{display:inline-flex;animation:laufen 48s linear infinite}
+#b .band a{display:inline-flex;align-items:center;gap:12px;padding:13px 26px;text-decoration:none;font:500 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+#b .band a b{font-weight:500;color:var(--gold-hell)}
+#b .band a::after{content:"";width:6px;height:6px;margin-left:14px;background:var(--gold);transform:rotate(45deg)}
+#b .band:hover .band__in{animation-play-state:paused}
+@keyframes laufen{to{transform:translateX(-50%)}}
+
+/* ===== C · Sucher: wie durch eine Filmkamera, mit Daten am Auto ===== */
+#c{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#000;font-family:var(--mono)}
+#c .v{filter:contrast(1.06) saturate(.85)}
+#c::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 22%,transparent 62%,rgba(0,0,0,.75));pointer-events:none}
+#c .rahmen{position:absolute;inset:clamp(14px,2.4vw,28px);z-index:2;pointer-events:none}
+#c .rahmen i{position:absolute;width:34px;height:34px;border:1.5px solid rgba(255,255,255,.75)}
+#c .rahmen i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}#c .rahmen i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+#c .rahmen i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}#c .rahmen i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+#c .kopf{position:absolute;z-index:3;top:calc(clamp(14px,2.4vw,28px) + 18px);left:calc(clamp(14px,2.4vw,28px) + 22px);right:calc(clamp(14px,2.4vw,28px) + 22px);display:flex;justify-content:space-between;gap:16px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+#c .rec{display:inline-flex;align-items:center;gap:8px}
+#c .rec i{width:8px;height:8px;border-radius:50%;background:#E0242F;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+#c .ziel{position:absolute;z-index:2;left:50%;top:50%;width:clamp(120px,16vw,220px);aspect-ratio:1;transform:translate(-50%,-48%);pointer-events:none}
+#c .ziel::before,#c .ziel::after{content:"";position:absolute;inset:0;border:1px solid rgba(221,190,138,.85);clip-path:polygon(0 0,22% 0,22% 1.5px,1.5px 1.5px,1.5px 22%,0 22%,0 0,100% 0,100% 22%,calc(100% - 1.5px) 22%,calc(100% - 1.5px) 1.5px,78% 1.5px,78% 0,100% 0,100% 100%,78% 100%,78% calc(100% - 1.5px),calc(100% - 1.5px) calc(100% - 1.5px),calc(100% - 1.5px) 78%,100% 78%,100% 100%,0 100%,0 78%,1.5px 78%,1.5px calc(100% - 1.5px),22% calc(100% - 1.5px),22% 100%,0 100%)}
+#c .ziel::after{inset:46%;border-radius:50%;clip-path:none;border-color:rgba(255,255,255,.7)}
+#c .daten{position:absolute;z-index:3;left:calc(50% + clamp(80px,10vw,140px));top:50%;transform:translateY(-60%);display:grid;gap:10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+#c .daten div{display:flex;align-items:center;gap:10px;opacity:0;transform:translateX(-8px);transition:opacity .5s,transform .6s var(--ease)}
+#c .daten div::before{content:"";width:28px;height:1px;background:rgba(221,190,138,.8)}
+#c .daten b{color:var(--gold-hell);font-weight:500}
+#c.da .daten div{opacity:1;transform:none}
+#c.da .daten div:nth-child(2){transition-delay:.15s}#c.da .daten div:nth-child(3){transition-delay:.3s}#c.da .daten div:nth-child(4){transition-delay:.45s}
+#c .unten{position:absolute;z-index:3;left:calc(clamp(14px,2.4vw,28px) + 22px);right:calc(clamp(14px,2.4vw,28px) + 22px);bottom:calc(max(84px,10svh) + 10px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px}
+#c h2{margin:0;font-family:"Michroma",sans-serif;font-weight:400;font-size:clamp(24px,3.6vw,52px);line-height:1.12;letter-spacing:.02em;text-transform:uppercase}
+#c h2 span{color:var(--gold-hell)}
+#c .unten p{margin:14px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#c .skala{position:absolute;z-index:3;right:calc(clamp(14px,2.4vw,28px) + 8px);top:50%;transform:translateY(-50%);display:grid;gap:9px;justify-items:end;font-size:10px;color:rgba(255,255,255,.5)}
+#c .skala i{display:block;width:10px;height:1px;background:rgba(255,255,255,.5)}#c .skala i:nth-child(5n+1){width:18px}
+
+/* ===== D · Titelseite: wie ein Magazin-Cover, Serif-Kursiv gegen Grotesk ===== */
+#d{position:relative;height:100svh;min-height:600px;overflow:hidden;background:#000}
+#d .v{filter:grayscale(.15) contrast(1.05) brightness(.82)}
+#d::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.55),transparent 55%),linear-gradient(0deg,rgba(0,0,0,.7),transparent 45%)}
+#d .kopf{position:absolute;z-index:3;top:max(28px,4svh);left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:12px;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+#d .kopf b{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:22px;letter-spacing:0;text-transform:none;color:var(--ink)}
+#d .titel{position:absolute;z-index:3;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:calc(max(90px,11svh) + 70px)}
+#d .titel .gross{margin:0;font-family:"Hanken Grotesk",sans-serif;font-weight:800;font-size:clamp(46px,9vw,150px);line-height:.86;letter-spacing:-.055em}
+#d .titel .gross em{display:block;font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;letter-spacing:-.02em;color:var(--gold-hell);font-size:1.18em;line-height:.9;margin-left:.6em}
+#d .titel .gross span{display:inline-block;opacity:0;transform:translateY(30px);transition:opacity .9s var(--ease),transform 1.1s var(--ease)}
+#d.da .titel .gross span{opacity:1;transform:none}
+#d.da .titel .gross em span{transition-delay:.18s}
+#d .fuss{position:absolute;z-index:3;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:max(90px,11svh);display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}
+#d .fuss ul{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0;padding:0;list-style:none;font:500 12px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#d .fuss li b{color:var(--ink);font-weight:500}
+#d .senk{position:absolute;z-index:3;right:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font:500 11px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+
+@media (max-width:700px){
+ #a .danach h2{font-size:6.5vw}
+ #c h2{font-size:5.5vw}
+ #d .titel{bottom:calc(max(90px,11svh) + 150px)}
+ #d .titel .gross{font-size:12.4vw}
+ #a .rand{flex-direction:column;gap:4px}
+ #b .zeile{bottom:calc(max(96px,12svh) + 54px)}
+ #b .zeile .btn{width:100%;justify-content:center}
+ #c .daten{left:auto;right:24px;top:auto;bottom:calc(max(84px,10svh) + 190px);transform:none}
+ #c .skala{display:none}
+ #c .ziel{top:42%}
+ #d .titel .gross em{margin-left:.2em}
+ #d .senk{display:none}
+ #d .fuss .btn{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="wahl" aria-label="Richtungen"><a href="#a" data-z="a">A</a><a href="#b" data-z="b">B</a><a href="#c" data-z="c">C</a><a href="#d" data-z="d">D</a></nav>
+
+<section class="intro"><div><h1>Hero für KMC Motors: vier Richtungen</h1><p>Alle mit dem echten Video. Runterscrollen oder unten A bis D antippen. Sag mir einfach den Buchstaben, dann kommt er auf die Seite.</p></div></section>
+
+<!-- A -->
+<section id="a" data-held>
+<div class="bühne">
+<video class="v" muted loop playsinline preload="metadata" poster="../../assets/media/kmc-hero-poster.webp"><source src="../../assets/media/kmc-hero-960.mp4" type="video/mp4" media="(max-width:700px)"><source src="../../assets/media/kmc-hero-1600.mp4" type="video/mp4"></video>
+<div class="maske" aria-hidden="true"><span class="wort" data-wort data-fit="0.9">KÖLN</span></div>
+<div class="rand rand--o"><span>KMC Motors</span><span><b>Gebrauchtwagen</b> · 50739 Köln</span></div>
+<div class="rand rand--u"><span>Escherstraße 129</span><span>Garantie bis 24 Monate</span></div>
+<p class="hinweis" data-hinweis>Scrollen</p>
+<div class="danach"><h2>Gebrauchtwagen in Köln. <span>Garantie bis 24 Monate.</span></h2><a class="btn" href="../../bestand/">Bestand ansehen</a></div>
+<div class="etikett"><b>A</b>Durchblick</div>
+</div>
+</section>
+
+<!-- B -->
+<section id="b" data-held>
+<video class="v" muted loop playsinline preload="metadata" poster="../../assets/media/kmc-hero-poster.webp"><source src="../../assets/media/kmc-hero-960.mp4" type="video/mp4" media="(max-width:700px)"><source src="../../assets/media/kmc-hero-1600.mp4" type="video/mp4"></video>
+<div class="schleier"></div>
+<h2 class="titel" aria-label="Gebrauchtwagen"><div data-fit="0.96"><span>Gebraucht</span></div><div data-fit="0.96" data-fit-max="1"><span>wagen.</span></div></h2>
+<div class="zeile"><p>In Köln, mit Garantie bis 24 Monate.<small>Escherstraße 129 · Mo–Sa</small></p><a class="btn" href="../../bestand/">Bestand ansehen</a></div>
+<div class="band" aria-label="Aktueller Bestand"><div class="band__in" data-band></div></div>
+<div class="etikett"><b>B</b>Gegenlicht</div>
+</section>
+
+<!-- C -->
+<section id="c" data-held>
+<video class="v" muted loop playsinline preload="metadata" poster="../../assets/media/kmc-hero-poster.webp" data-zeitcode><source src="../../assets/media/kmc-hero-960.mp4" type="video/mp4" media="(max-width:700px)"><source src="../../assets/media/kmc-hero-1600.mp4" type="video/mp4"></video>
+<div class="rahmen" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="kopf"><span class="rec"><i></i><span data-tc>00:00:00</span></span><span>KMC Motors · Köln</span><span data-uhr>--:--</span></div>
+<div class="ziel" aria-hidden="true"></div>
+<div class="daten" data-daten><div>Maserati Levante 3.0d Q4</div><div><b>275 PS</b> · Diesel</div><div>EZ 10/2016 · 188.000 km</div><div><b>25.850 €</b></div></div>
+<div class="skala" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="unten"><div><h2>Gebrauchtwagen<br><span>in Köln.</span></h2><p>Garantie bis 24 Monate · DEKRA-Siegel auf Wunsch</p></div><a class="btn btn--glas" href="../../bestand/">Bestand ansehen</a></div>
+<div class="etikett"><b>C</b>Sucher</div>
+</section>
+
+<!-- D -->
+<section id="d" data-held>
+<video class="v" muted loop playsinline preload="metadata" poster="../../assets/media/kmc-hero-poster.webp"><source src="../../assets/media/kmc-hero-960.mp4" type="video/mp4" media="(max-width:700px)"><source src="../../assets/media/kmc-hero-1600.mp4" type="video/mp4"></video>
+<div class="kopf"><span>Ausgabe Köln</span><b>KMC Motors</b><span data-anzahl>9 Fahrzeuge</span></div>
+<div class="titel"><p class="gross"><span>Gebrauchtwagen,</span><em><span>gut ausgewählt.</span></em></p></div>
+<div class="fuss"><ul><li><b>Garantie</b> bis 24 Monate</li><li><b>DEKRA</b> auf Wunsch</li><li><b>Escherstraße</b> 129</li></ul><a class="btn" href="../../bestand/">Bestand ansehen</a></div>
+<p class="senk">50739 Köln · Mo–Sa</p>
+<div class="etikett"><b>D</b>Titelseite</div>
+</section>
+
+<script>
+(() => {
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Videos nur abspielen, wenn sichtbar; Abschnitt „da“ setzt die Einstiegsanimation
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target.querySelector('video');
+    if (e.isIntersecting) { e.target.classList.add('da'); if (v && !ruhig) { v.playbackRate = 0.8; v.play().catch(() => {}); } }
+    else if (v) v.pause();
+  }), { threshold: 0.25 });
+  document.querySelectorAll('[data-held]').forEach((s) => io.observe(s));
+  // Auswahlleiste folgt dem sichtbaren Abschnitt
+  const links = [...document.querySelectorAll('.wahl a')];
+  const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle('an', l.dataset.z === e.target.id)); }), { rootMargin: '-50% 0px -50% 0px' });
+  document.querySelectorAll('[data-held]').forEach((s) => io2.observe(s));
+
+  // Große Wörter genau auf die Breite einpassen (keine abgeschnittenen Buchstaben)
+  const passe = () => document.querySelectorAll('[data-fit]').forEach((el) => {
+    const ziel = innerWidth * +el.dataset.fit, inhalt = el.querySelector('span') || el;
+    el.style.fontSize = '100px';
+    const breite = inhalt.getBoundingClientRect().width / (parseFloat(getComputedStyle(inhalt).transform.split(',')[0].replace('matrix(', '')) || 1);
+    let px = 100 * ziel / breite;
+    if (el.dataset.fitMax) { const erster = el.parentElement.querySelector('[data-fit]'); px = Math.min(px, parseFloat(erster.style.fontSize) || px); }
+    if (el.matches('[data-wort]')) px = Math.min(px, innerHeight * .62);
+    el.style.fontSize = px.toFixed(1) + 'px';
+  });
+  document.fonts.ready.then(passe); addEventListener('resize', passe); passe();
+
+  // A: Buchstaben öffnen sich beim Scrollen, bis das Video den ganzen Bildschirm füllt
+  const a = document.getElementById('a'), wort = a.querySelector('[data-wort]'), maske = a.querySelector('.maske'), raender = a.querySelectorAll('.rand, [data-hinweis]');
+  const rolle = () => {
+    const r = a.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    const e = p < .75 ? Math.pow(p / .75, 2.2) : 1;
+    wort.style.transform = `scale(${1 + e * 38})`;
+    maske.style.opacity = String(p < .7 ? 1 : Math.max(0, 1 - (p - .7) / .12));
+    raender.forEach((x) => { x.style.opacity = String(Math.max(0, 1 - p * 5)); });
+    a.classList.toggle('offen', p > .8);
+  };
+  if (ruhig) { maske.style.display = 'none'; a.classList.add('offen'); a.style.height = '100svh'; }
+  else { addEventListener('scroll', () => requestAnimationFrame(rolle), { passive: true }); rolle(); }
+
+  // B: echter Bestand im Laufband
+  fetch('../../assets/studio/wissen.json').then((r) => r.json()).then((w) => {
+    const band = document.querySelector('[data-band]');
+    const html = w.autos.map((x) => `<a href="../../${x.url}">${x.model.replace(x.make + ' ', x.make + ' ')} <b>${x.preisText}</b></a>`).join('');
+    band.innerHTML = html + html;
+    document.querySelector('[data-anzahl]').textContent = `${w.autos.length} Fahrzeuge`;
+  }).catch(() => {});
+
+  // C: Zeitcode und Uhrzeit in Köln
+  const v = document.querySelector('[data-zeitcode]'), tc = document.querySelector('[data-tc]'), uhr = document.querySelector('[data-uhr]');
+  const zwei = (n) => String(Math.floor(n)).padStart(2, '0');
+  setInterval(() => {
+    const t = v.currentTime || 0; tc.textContent = `00:${zwei(t)}:${zwei((t % 1) * 24)}`;
+    uhr.textContent = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date()) + ' Uhr';
+  }, 1000 / 12);
+})();
+</script>
+</body>
+</html>

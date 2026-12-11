@@ -122,7 +122,7 @@
   });
   /* Bestand: Filter, Sortierung, drei zeigen + Mehr anzeigen */
   const raster = document.getElementById('fahrzeuge');
-  const mehrBtn = document.querySelector('[data-mehr]');
+  const alleLink = document.querySelector('[data-alle]');
   if (raster) {
     const karten = [...raster.querySelectorAll('.car')];
     let art = 'Alle', sort = 'o', offen = false;
@@ -138,10 +138,11 @@
         if (neuAb >= 0 && i >= neuAb && !k.hidden) { k.style.setProperty('--i', i - neuAb); k.classList.add('neu'); zaehle(k); }
       });
       document.querySelector('[data-leer]').hidden = liste.length > 0;
-      if (mehrBtn) {
-        mehrBtn.parentElement.hidden = liste.length <= 3;
-        mehrBtn.setAttribute('aria-expanded', String(offen));
-        mehrBtn.textContent = offen ? 'Weniger anzeigen' : `Mehr anzeigen · ${liste.length - 3} ${liste.length - 3 === 1 ? 'weiteres Fahrzeug' : 'weitere Fahrzeuge'}`;
+      if (alleLink) { /* „Alle ansehen“ führt auf die Bestandsseite, mit dem gewählten Filter */
+        const q = new URLSearchParams(); if (art !== 'Alle') q.set('art', art); if (sort !== 'o') q.set('sort', sort);
+        alleLink.href = 'bestand/' + (q.toString() ? '?' + q : '');
+        alleLink.textContent = art === 'Alle' ? `Alle ${liste.length} Fahrzeuge ansehen` : `Alle ${liste.length} ${art === 'SUV' ? 'SUVs' : 'Fahrzeuge'} ansehen`;
+        alleLink.parentElement.hidden = liste.length <= 3;
       }
     };
     const strich = document.querySelector('.filter__strich');
@@ -149,7 +150,7 @@
     zieh(); window.addEventListener('resize', zieh);
     document.querySelectorAll('[data-art]').forEach((b, _, alle) => b.addEventListener('click', () => { art = b.dataset.art; alle.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); zieh(); zeig(0); }));
     document.querySelector('[data-sort]')?.addEventListener('change', (e) => { sort = e.target.value; zeig(0); });
-    mehrBtn?.addEventListener('click', () => { offen = !offen; zeig(offen ? 3 : -1); if (!offen) raster.closest('.sec').scrollIntoView({ behavior: 'smooth' }); });
+
   }
   /* Bestandsseite: alle Autos, Suche, Art, Kraftstoff, Preis, Sortierung; Stand steht im Link */
   const bs = document.querySelector('[data-bestand]');
