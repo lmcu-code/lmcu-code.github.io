@@ -197,10 +197,8 @@
 
     // Probefahrt / Termin
     if (hat(n, 'probefahrt', 'probe fahren', 'probefahren', 'besichtig', 'anschauen', 'ansehen', 'termin', 'vorbeikommen', 'reservier')) {
-      const a = f.modell[0] || (letzteAutos.length === 1 && letzteAutos[0]);
-      const was = hat(n, 'probe') ? 'Probefahrt' : 'Besichtigung';
-      if (a) return [`Gern! Für den ${a.model} machen wir die ${was} am besten direkt per WhatsApp aus. Die Nachricht ist schon vorbereitet.`, { autos: [a] }, kontaktLinks(anfrageText(a, was)), L.probefahrt];
-      return [`${L.probefahrt} Für welches Auto?`, { chips: W.autos.slice(0, 4).map((x) => `Probefahrt ${x.model.replace(x.make + ' ', '')}`) }, kontaktLinks(`Hallo KMC Motors, ich hätte gern einen Termin zur ${was} ${was === 'Probefahrt' ? '🚗💨' : '👀'}\n\n🚗 Auto: \n📅 Wunschtermin: `)];
+      const a = f.modell[0] || (letzteAutos.length === 1 && letzteAutos[0]) || null;
+      return terminStart(a, hat(n, 'probe') ? 'Probefahrt' : 'Besichtigung');
     }
 
     // Ein bestimmtes Auto
@@ -286,6 +284,138 @@
     } finally { clearTimeout(t); }
   }
 
+
+  /* ---------- Termin-Assistent: fragt alles ab, Kaan muss nur noch bestätigen ---------- */
+  let termin = null; // { schritt, art, auto, tag, zeit, name, tausch }
+  const kurz = (a) => a.model.replace(a.make + ' ', '');
+  const TAGNAME = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const zwei = (n) => String(n).padStart(2, '0');
+  // Datum/Uhrzeit in Köln
+  function koelnJetzt() {
+    const P = Object.fromEntries(new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+    return { j: +P.year, m: +P.month, t: +P.day, h: +P.hour, min: +P.minute };
+  }
+  const plusTage = (k, n) => { const d = new Date(Date.UTC(k.j, k.m - 1, k.t + n)); return { j: d.getUTCFullYear(), m: d.getUTCMonth() + 1, t: d.getUTCDate(), wt: d.getUTCDay() }; };
+  const zeitenAm = (wt) => W.betrieb.zeiten.find((z) => z.d.includes(wt));
+  // Freie Uhrzeiten eines Tages: ab Öffnung alle 2 Stunden, letzter Termin 1 Stunde vor Schluss
+  function slots(tag) {
+    const z = zeitenAm(tag.wt); if (!z) return [];
+    const von = +z.v.split(':')[0], bis = +z.b.split(':')[0];
+    const k = koelnJetzt(), heute = tag.j === k.j && tag.m === k.m && tag.t === k.t;
+    const l = [];
+    for (let h = von; h <= bis - 1; h += 2) l.push(h);
+    if (!l.includes(bis - 1)) l.push(bis - 1);
+    return l.filter((h) => !heute || h > k.h + 1).map((h) => `${zwei(h)}:00`);
+  }
+  // Die nächsten Öffnungstage mit freien Zeiten
+  function tage() {
+    const k = koelnJetzt(), l = [];
+    for (let i = 0; i < 14 && l.length < 5; i++) {
+      const d = plusTage(k, i);
+      if (!zeitenAm(d.wt) || !slots(d).length) continue;
+      d.label = i === 0 ? 'Heute' : i === 1 ? 'Morgen' : `${TAGNAME[d.wt].slice(0, 2)} ${zwei(d.t)}.${zwei(d.m)}.`;
+      d.text = `${TAGNAME[d.wt]}, ${zwei(d.t)}.${zwei(d.m)}.`;
+      l.push(d);
+    }
+    return l;
+  }
+  function leseTag(n, roh) {
+    const l = tage();
+    const treffer = l.find((d) => n.includes(norm(d.label).trim()));
+    if (treffer) return treffer;
+    if (n.includes('heute')) return l.find((d) => d.label === 'Heute') || 'zu';
+    if (n.includes('morgen') && !n.includes('uebermorgen')) return l.find((d) => d.label === 'Morgen') || 'zu';
+    const wt = TAGNAME.findIndex((x) => n.includes(norm(x).trim()));
+    if (wt >= 0) { if (!zeitenAm(wt)) return 'zu'; const d = l.find((x) => x.wt === wt); if (d) return d; }
+    const m = roh.match(/(\d{1,2})\.\s?(\d{1,2})\.?/);
+    if (m) { const d = l.find((x) => x.t === +m[1] && x.m === +m[2]); return d || 'unbekannt'; }
+    return null;
+  }
+  function leseZeit(n, tag, roh) {
+    const m = roh.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(?:uhr|h\b)?/);
+    if (!m) { if (n.includes('vormittag') || n.includes('frueh')) return slots(tag)[0]; if (n.includes('nachmittag') || n.includes('spaet')) return slots(tag).at(-1); return null; }
+    const h = +m[1], min = +(m[2] || 0), z = zeitenAm(tag.wt);
+    if (h > 23 || min > 59) return null;
+    const t = `${zwei(h)}:${zwei(min)}`, ende = `${zwei(+z.b.split(':')[0] - 1)}:${z.b.split(':')[1]}`;
+    if (t < z.v) return 'frueh';
+    if (t > ende) return 'spaet';
+    const k = koelnJetzt();
+    if (tag.j === k.j && tag.m === k.m && tag.t === k.t && h <= k.h) return 'vorbei';
+    return t;
+  }
+  const tagFrage = () => [`An welchem Tag passt es Ihnen?`, { chips: tage().map((d) => d.label) }, 'Oder schreiben Sie einen Tag, z. B. „Samstag“.'];
+  const zeitFrage = () => [`Und um wie viel Uhr? Am ${termin.tag.text} haben wir ${W.betrieb.zeitenText.find((x) => x.startsWith(termin.tag.wt === 6 ? 'Samstag' : 'Montag'))?.split(': ')[1] || ''} geöffnet.`, { chips: slots(termin.tag) }, 'Andere Uhrzeit? Einfach schreiben, z. B. „15:30“.'];
+
+  function terminStart(auto, art) {
+    termin = { art, auto: auto || null, schritt: auto ? 'tag' : 'auto' };
+    if (auto) { letzteAutos = [auto]; return [`Gern, ich trage die ${art} für den ${auto.model} mit Ihnen zusammen. Dauert 30 Sekunden.`, { autos: [auto] }, ...tagFrage()]; }
+    return [`Gern, ich stelle Ihnen kurz ein paar Fragen, dann ist die ${art} fertig angefragt. Welches Auto möchten Sie ${art === 'Probefahrt' ? 'fahren' : 'ansehen'}?`, { chips: W.autos.slice(0, 6).map(kurz) }, 'Oder schreiben Sie Marke oder Modell.'];
+  }
+
+  function terminSchritt(eingabe) {
+    const n = norm(eingabe);
+    if (hat(n, 'abbrechen', 'abbruch', 'stopp', ' stop ', 'doch nicht', 'vergiss')) { termin = null; return ['Kein Problem, ich habe abgebrochen. Was kann ich sonst für Sie tun?', { chips: ['Welche Autos habt ihr?', 'Öffnungszeiten'] }]; }
+    const T = termin;
+    if (T.schritt === 'auto') {
+      const f = sucheVerstehen(n);
+      const kandidaten = f.modell.length ? f.modell : filtere(f);
+      if (kandidaten.length === 1 && (f.modell.length || f.marke || f.art)) { T.auto = kandidaten[0]; T.schritt = 'tag'; letzteAutos = [T.auto]; return [`Der ${T.auto.model}, sehr gute Wahl.`, { autos: [T.auto] }, ...tagFrage()]; }
+      if (kandidaten.length > 1 && kandidaten.length < W.autos.length) return ['Welcher davon genau?', { chips: kandidaten.slice(0, 6).map(kurz) }];
+      return ['Das Auto habe ich nicht gefunden. Welches meinen Sie?', { chips: W.autos.slice(0, 6).map(kurz) }];
+    }
+    if (T.schritt === 'tag') {
+      const d = leseTag(n, eingabe.toLowerCase());
+      if (d === 'zu') return ['An dem Tag haben wir leider geschlossen. Hier die nächsten freien Tage:', { chips: tage().map((x) => x.label) }];
+      if (!d || d === 'unbekannt') return ['Den Tag habe ich nicht ganz verstanden. Tippen Sie einfach einen an:', { chips: tage().map((x) => x.label) }];
+      T.tag = d; T.schritt = 'zeit';
+      return zeitFrage();
+    }
+    if (T.schritt === 'zeit') {
+      const z = leseZeit(n, T.tag, eingabe.toLowerCase());
+      const zz = zeitenAm(T.tag.wt), uhr = (x) => x.replace(':00', '') + ' Uhr';
+      if (z === 'frueh') return [`So früh geht es leider nicht, wir öffnen um ${uhr(zz.v)}. Möglich ist zum Beispiel:`, { chips: slots(T.tag) }];
+      if (z === 'spaet') return [`So spät geht es leider nicht: Wir schließen um ${uhr(zz.b)}, der letzte Termin ist um ${zwei(+zz.b.split(':')[0] - 1)}:${zz.b.split(':')[1]} Uhr. Möglich ist zum Beispiel:`, { chips: slots(T.tag) }];
+      if (z === 'vorbei') return ['Die Uhrzeit ist heute leider schon vorbei. Wie wäre es mit:', { chips: slots(T.tag) }];
+      if (!z) return ['Welche Uhrzeit passt Ihnen?', { chips: slots(T.tag) }];
+      T.zeit = z; T.schritt = 'name';
+      return [`${T.tag.text} um ${z} Uhr, notiert. Wie ist Ihr Name?`];
+    }
+    if (T.schritt === 'name') {
+      const name = eingabe.replace(/^(ich bin|ich heisse|ich heiße|mein name ist|name:?)\s+/i, '').trim().slice(0, 60);
+      if (name.length < 2 || /\d{4,}/.test(name)) return ['Wie darf Herr Kömürcü Sie ansprechen? Einfach Ihren Namen eintippen.'];
+      T.name = name.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase()); T.schritt = 'tausch';
+      return [`Danke, ${T.name}! Letzte Frage: Möchten Sie ein Auto in Zahlung geben?`, { chips: ['Nein', 'Ja'] }];
+    }
+    if (T.schritt === 'tausch') {
+      if (/^\s*(nein|ne|nee|noe|no|hayir)\b/.test(n.trim())) { T.tausch = ''; return terminFertig(); }
+      if (/^\s*(ja|jo|jep|yes|evet)\s*$/.test(n.trim())) { T.schritt = 'tauschAuto'; return ['Welches Auto? Marke, Modell, Baujahr und ungefähr die Kilometer reichen, z. B. „VW Golf, 2016, 120.000 km“.']; }
+      T.tausch = eingabe.slice(0, 120); return terminFertig();
+    }
+    if (T.schritt === 'tauschAuto') { T.tausch = eingabe.slice(0, 120); return terminFertig(); }
+    return null;
+  }
+
+  // Google-Kalender-Link für Kaan: ein Tipp, Termin steht drin
+  function kalenderLink(T) {
+    const [h, m] = T.zeit.split(':').map(Number);
+    const start = `${T.tag.j}${zwei(T.tag.m)}${zwei(T.tag.t)}T${zwei(h)}${zwei(m)}00`;
+    const ende = `${T.tag.j}${zwei(T.tag.m)}${zwei(T.tag.t)}T${zwei(h + 1)}${zwei(m)}00`;
+    const q = new URLSearchParams({ action: 'TEMPLATE', text: `${T.art}: ${kurz(T.auto)} – ${T.name}`, dates: `${start}/${ende}`, ctz: 'Europe/Berlin',
+      details: [`${T.art} mit ${T.name}`, `${T.auto.model}, ${T.auto.preisText}`, T.tausch ? `Inzahlungnahme: ${T.tausch}` : ''].filter(Boolean).join('\n'),
+      location: `${W.betrieb.strasse}, ${W.betrieb.plz} ${W.betrieb.ort}` });
+    return `https://calendar.google.com/calendar/render?${q}`;
+  }
+  function terminFertig() {
+    const T = termin; termin = null;
+    const wann = `${T.tag.text} um ${T.zeit} Uhr`;
+    const nachricht = [`Hallo KMC Motors, ich würde gern ${T.art === 'Probefahrt' ? 'eine Probefahrt machen 🚗💨' : 'mir ein Auto bei Ihnen anschauen 👀'}`, '',
+      `🚗 ${T.auto.model} (${T.auto.preisText})`, `📅 ${wann}`, `🙋 ${T.name}`, `🔁 In Zahlung geben: ${T.tausch || 'nein'}`, `🔗 ${new URL(basis + T.auto.url, location.href).href}`, '',
+      'Passt Ihnen der Termin? 🙂', '', `📲 Termin mit einem Tipp in Ihren Kalender: ${kalenderLink(T)}`, '', `Viele Grüße`, T.name].join('\n');
+    return ['Perfekt, alles beisammen:', { liste: [`${T.art}: ${T.auto.model}`, wann, `Name: ${T.name}`, `In Zahlung geben: ${T.tausch || 'nein'}`] },
+      'Tippen Sie auf „Termin per WhatsApp senden“. Die Nachricht ist fertig, Herr Kömürcü muss den Termin nur noch bestätigen. Bitte bringen Sie Ihren Führerschein mit.',
+      { links: [{ t: 'Termin per WhatsApp senden', href: wa(nachricht), haupt: true }] }, { chips: ['Etwas ändern'] }];
+  }
+
   async function frageStellen(frage) {
     frage = String(frage || '').trim().slice(0, 300);
     if (!frage) return;
@@ -297,11 +427,13 @@
     let teile = null;
     try {
       await holeWissen();
-      const lokal = antworte(frage);
+      if (termin) teile = terminSchritt(frage);
+      else if (/^\s*etwas aendern\s*$/.test(norm(frage)) && letzteAutos[0]) teile = terminStart(letzteAutos[0], 'Probefahrt');
+      const lokal = teile ? null : antworte(frage);
       // Klare Fälle (Bestand, Zeiten, Kontakt …) beantwortet die lokale Logik, freie Fragen das Modell, falls angeschlossen
-      if (W.assistent?.endpoint && !lokal) { try { teile = await frageModell(frage); } catch { teile = null; } }
+      if (!teile && W.assistent?.endpoint && !lokal) { try { teile = await frageModell(frage); } catch { teile = null; } }
       if (!teile) teile = lokal;
-    } catch { teile = null; }
+    } catch (e) { console.warn(e); teile = null; }
     if (!teile) teile = [
       'Das kann ich Ihnen nicht sicher beantworten. Am besten fragen Sie das Team direkt, die Antwort kommt meist am selben Tag.',
       W ? kontaktLinks(`Hallo KMC Motors, ich habe eine Frage 🙂\n\n${frage}`) : null,
