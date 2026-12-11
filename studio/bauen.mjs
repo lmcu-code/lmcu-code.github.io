@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const V = '1796330000';
+const V = '1796340000';
 // KMC Motors · Richtung A „Studio“: baut Startseite + Fahrzeugseiten aus cars.json und konfiguration.json.
 //   node bauen.mjs <repo-ordner> <ausgabe-ordner>
 import fs from 'node:fs';
@@ -96,12 +96,12 @@ function fuss(basis) {
 
 // KI-Assistent: Knopf + Fenster. Inhalt und Logik in assets/studio/assistent.js, Wissen in assets/studio/wissen.json
 function assistent(basis) {
-  return `<button class="ki-start" type="button" data-ki-oeffnen aria-controls="ki" aria-expanded="false"><span class="ki-start__punkt" aria-hidden="true"></span><span class="ki-start__t">Fragen? <b>Ruby hilft</b></span></button>
+  return `<button class="ki-start" type="button" data-ki-oeffnen aria-controls="ki" aria-expanded="false"><span class="ki-start__punkt" aria-hidden="true"></span><span class="ki-start__t">Fragen? <b>Kai hilft</b></span></button>
 <section class="ki" id="ki" role="dialog" aria-modal="false" aria-labelledby="ki-titel" data-basis="${basis}" hidden>
-<header class="ki__kopf"><span class="ki__marke" aria-hidden="true">R</span><div><h2 id="ki-titel">Ruby</h2><p><i aria-hidden="true"></i>Digitale Assistentin · KMC Motors</p></div><button type="button" class="ki__zu" data-ki-zu aria-label="Ruby schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></header>
+<header class="ki__kopf"><span class="ki__marke" aria-hidden="true">K</span><div><h2 id="ki-titel">Kai</h2><p><i aria-hidden="true"></i>Digitaler Assistent · KMC Motors</p></div><button type="button" class="ki__zu" data-ki-zu aria-label="Kai schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></header>
 <div class="ki__verlauf" data-ki-verlauf aria-live="polite"></div>
 <form class="ki__eingabe" data-ki-form><label class="ki__unsichtbar" for="ki-frage">Ihre Frage</label><input id="ki-frage" name="frage" autocomplete="off" enterkeyhint="send" placeholder="z. B. SUV unter 30.000 €" maxlength="300"><button type="submit" aria-label="Senden"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button></form>
-<p class="ki__fein">Ruby ist eine digitale Assistentin und antwortet aus unseren Fahrzeugdaten, ohne Gewähr. Verbindlich ist die Auskunft im Autohaus.</p>
+<p class="ki__fein">Kai ist ein digitaler Assistent und antwortet aus unseren Fahrzeugdaten, ohne Gewähr. Verbindlich ist die Auskunft im Autohaus.</p>
 </section>`;
 }
 
