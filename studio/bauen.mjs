@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const V = '1796280000';
+const V = '1796290000';
 // KMC Motors · Richtung A „Studio“: baut Startseite + Fahrzeugseiten aus cars.json und konfiguration.json.
 //   node bauen.mjs <repo-ordner> <ausgabe-ordner>
 import fs from 'node:fs';
@@ -351,7 +351,7 @@ ${g.length > 1 ? `<div class="dp__thumbs" role="list">${g.map((x, i) => `<button
 ${istBeispiel(a) ? '<p class="dp__demo">Beispielfahrzeug · abgebildet ist ein Demo-Modell, nicht das angebotene Auto.</p>' : ''}
 </div>
 <div class="dp__info">
-<p class="car__tag">${esc(a.make)} · Fahrzeug-ID ${esc(a.id)}</p>
+<p class="car__tag">${esc(a.make)} · EZ ${esc(a.year)}</p>
 <h1 class="dp__h">${esc(a.model)}</h1>
 <p class="dp__price">${esc(a.price)}</p>
 <div class="car__act"><a class="btn btn--lg" href="${waAuto(a)}">Per WhatsApp anfragen</a><a class="link" href="tel:${B.telefonLink}"><span>${esc(B.telefon)}</span></a></div>
