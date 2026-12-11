@@ -1,0 +1,106 @@
+{
+ "mercedes-benz-glc400d-4matic-amg-night-2021": {
+  "quelle": "https://img.classistatic.de/api/v1/mo-prod/images/83/83246de8-bc69-4737-9939-e0d619936bf0?rule=mo-1600",
+  "w": 1600,
+  "h": 1200,
+  "breiten": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "lqip": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAADwBACdASoYABIAPu1srVCppiQiqAqpMB2JQBfJMZFNlqI72gNfxqcqqbzmkry9bJQA+yDfclNC/RTbydA+8seNLFKuzBbZ8HH4XJNmESwY8AXL/gfyWar09IIZLsEU8ExyAZI1a6MT/Ix6H0WxayNt+an34rafw9ZUfd29ezI7Fc+8dxh1y+bP9GVhsPnjRLkkjx4/SBhU5eTVvDZ6iMOiDD2h0AAA",
+  "farbe": "#6b6965"
+ },
+ "land-rover-range-rover-sport-tdv6-hse-dynamic-2018": {
+  "quelle": "https://img.classistatic.de/api/v1/mo-prod/images/e6/e6d7cf85-3673-4066-80ce-ffc2cb9d6795?rule=mo-1600",
+  "w": 1600,
+  "h": 1200,
+  "breiten": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "lqip": "data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAABwBQCdASoYABIAPu1qrFEppaQiqAqpMB2JagCpJ5Bv/gHC8Yi0xKfWPxyiAZEVfR9SDCWAAPA916u+zkTZYl5TSUPebbBUMEkhQW4VU0NO0aKJfI0yhgExripJkncPrSB7hLRIJhNKQaaExcM2p+ltC/4Pa7QveUOz6VqVWLHXh2p2pW7fbJWyUN118Hmx7kmPDMPjODfsn9I5H2l806luX7XIKhaDRXyuu0NThY2gopLJVjxgAA==",
+  "farbe": "#825758"
+ },
+ "land-rover-range-rover-velar-d300-r-dynamic-2022": {
+  "quelle": "https://img.classistatic.de/api/v1/mo-prod/images/c5/c57febd6-33e7-4a2c-8dd0-feb02ea1f486?rule=mo-1600",
+  "w": 1600,
+  "h": 1200,
+  "breiten": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "lqip": "data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAACwBQCdASoYABIAPu1sqlEppaOiqAqpMB2JQBZ19eVwKAD3njI08Km1r/1Rbqd7dvJt/kQVtIAA/peQvBupYEJFLRmkc5EHFJ7aK4Hh4JKHvCGq64q5tFagZgzW3o1F0aJclCQYs6VWaAnks1c0p99iyXiSJm5P03YC+SI6Vt+TWG+iMVmEoUrwxWPfUhxX4NSbt75UKaAjPRAyJewQHDOLKlS2q9Jwoknfa700C9vc6eG//PWqFtjmDXMgAA==",
+  "farbe": "#898278"
+ },
+ "maserati-levante-3-0d-q4-2016": {
+  "quelle": "https://img.classistatic.de/api/v1/mo-prod/images/1a/1ac7067a-241e-473b-aec2-25787de4c726?rule=mo-1600",
+  "w": 1600,
+  "h": 1200,
+  "breiten": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "lqip": "data:image/webp;base64,UklGRtIAAABXRUJQVlA4IMYAAABwBQCdASoYABIAPu1ur1IppiQiqAgBMB2JZQC/7Yv+cO3G8Q6b96wT4j/aRi5PKNaWu2vgAP7BFSDDhtyNjJ8/RHocatXloTxgPrN20u+jtFg9Cywm7aNm89vuJISvD78IV2yrLBRukaAIo1Y4M5eM16RSH2XyEZYi8pY9U6OmT0zAK7XnKRrUcxQPJ78E/1t0fCCurtfYlnMDfZOssMaDFm1B+9Sx52WIQ3O2x2TxF530BdFwGRt2+bIJn8Hoh2Cv+7QAAAA=",
+  "farbe": "#6b6f6f"
+ },
+ "hyundai-i30-1-5-hybrid-dct-2023": {
+  "quelle": "https://img.classistatic.de/api/v1/mo-prod/images/98/98a4ced7-319e-4e13-bb54-cce21888cd54?rule=mo-1600",
+  "w": 1600,
+  "h": 1199,
+  "breiten": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "lqip": "data:image/webp;base64,UklGRuAAAABXRUJQVlA4INQAAADwBQCdASoYABIAPu1srFEppaQiqAqpMB2JQBfPXtAbOhKPZ77/bdnXs6606H2QYAPJKHp20Gjb0AD+eRet8muXM5a4/+BzPK+nDvzFC5/c6e7QrjkesQo/ORgdUeSR5YAIsn3RQVYfpqMfM0wF8U7743V0aLIZWS5jmemLdFUNh6Er+JiLo6rsh3LrmjSzFBzpJJbiKcy1VC0c5Hc1sHBastWzpKx/jrNv7PA8CzL66kBAEJYn7gSmQNbbqC/QEYFZqimC1IWgoa1zSP8KFBDJSf+QAA==",
+  "farbe": "#807a6f"
+ },
+ "mercedes-benz-s350d-bluetec-4matic-amg-2011": {
+  "quelle": "https://img.classistatic.de/api/v1/mo-prod/images/d8/d8ffbb2f-e484-4474-949d-aa45d9dd5d6e?rule=mo-1600",
+  "w": 1600,
+  "h": 1200,
+  "breiten": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "lqip": "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAADQBACdASoYABIAPu1qrVCppaQqqAqpUB2JZQDFEUAAZA1wFqVeSWVFri5LU8YNAADMnIh6iALcxeZ5+N5AyJEOw/KIfydVg9nh2FffhimLsQ8cNEF/kDg8BJS6redxSILp9JNJe5hxV/8jB/WEdflwyHzwwRwdWkJUzpuGy6fcN5Tuj++vNsBU3PB+C9jjql5gTS0c9Qx2L5/ZwtSHMe4P44yaN5a2gAA=",
+  "farbe": "#5b6060"
+ },
+ "mercedes-benz-sprinter-308-cdi-automatik-2001": {
+  "quelle": "https://img.classistatic.de/api/v1/mo-prod/images/0e/0e7048be-d8e9-4db7-8bbb-246c0427f912?rule=mo-1600",
+  "w": 1600,
+  "h": 1200,
+  "breiten": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "lqip": "data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAAAwBQCdASoYABIAPu1srVCppaQiqAqpMB2JQBibMYdMVuClJbfuUJBWzWYmsuWFKpOCgAD947fvPfS84e6g0gwBm3dqJ+DpqBfy06l4XiX1aK98fz5n9ijQcgybfjdg3WnWRMfqcz4IisGb8+mSIoB07LW8CWrcGHlcAdQyJxszKqdPuGVaqqwrp1BAHvsFLwL4wGEmvruhIQNSLeIHUtmVmhOGywTfhxC91eIq1c8ymPjHyCPliKe8uoGkZXSLNLNDCG4dkQcQAAAA",
+  "farbe": "#817a6c"
+ },
+ "opel-adam-1-0-jam-2014": {
+  "quelle": "https://img.classistatic.de/api/v1/mo-prod/images/dc/dc04cc1e-5cda-45ae-8576-331cc4a54686?rule=mo-1600",
+  "w": 1600,
+  "h": 1200,
+  "breiten": [
+   480,
+   800,
+   1200,
+   1600
+  ],
+  "lqip": "data:image/webp;base64,UklGRsQAAABXRUJQVlA4ILgAAAAwBQCdASoYABIAPu1ur1IppiQiqAgBMB2JQBUk5fy4oW5U1CUZG/Tk6J9prwXHSgJgAADOHpwPvm9nMpLrEcMi8LZhn02IRTt48ERc6+hz2QhF4XPGAvhco+/vwbUyLCmaNn3o9OGma6gCBmIHbCXHjZ4Or+fkqqZEAqpXOalvuCyUjP4rm84NoZ+BkfC7A7p46l82y4Hdm6NLCQVr6NvUdtxkhRcrOgqJZGewWbay25PaS74PgQAA",
+  "farbe": "#7c726b"
+ }
+}
