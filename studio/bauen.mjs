@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const V = '1796340000';
+const V = '1796350000';
 // KMC Motors · Richtung A „Studio“: baut Startseite + Fahrzeugseiten aus cars.json und konfiguration.json.
 //   node bauen.mjs <repo-ordner> <ausgabe-ordner>
 import fs from 'node:fs';
@@ -452,11 +452,11 @@ function wissen() {
       route: `https://www.google.com/maps/dir/?api=1&destination=${adresseQ}`, sprachen: ['Deutsch', 'Türkçe', 'English'],
       zeiten: cfg.betrieb.oeffnungszeiten.map((o) => ({ d: o.tage.map((t) => TAGNR[t]), v: o.von, b: o.bis })), zeitenText: oeffnung.map((o) => `${o.label}: ${o.zeit}`).concat('Sonntag und feiertags geschlossen') },
     leistungen: {
-      garantie: 'Garantie bis 24 Monate ist für unsere Gebrauchtwagen möglich. Die genauen Bedingungen nennen wir Ihnen vor dem Kauf.',
-      dekra: 'Auf Wunsch mit DEKRA-Siegel: unabhängige Prüfung von optischem und technischem Zustand, mit Fahrzeugzustandsbericht.',
+      garantie: 'Garantie bis 24 Monate ist für unsere Gebrauchtwagen möglich. Die genauen Bedingungen sagen wir dir vor dem Kauf.',
+      dekra: 'Auf Wunsch gibt es das DEKRA-Siegel: eine unabhängige Prüfung von Optik und Technik, mit Fahrzeugzustandsbericht.',
       gutachten: 'Kfz-Gutachten nach einem Unfall: Schadenshöhe, Wertminderung, Restwert. Komplette Abwicklung mit der gegnerischen Versicherung.',
       kennzeichen: 'Kennzeichen für Überführung und Export: Kurzzeitkennzeichen höchstens 5 Tage, Exportkennzeichen 14 Tage bis 1 Jahr.',
-      tuev: 'TÜV und AU (Hauptuntersuchung und Abgasuntersuchung) für Ihr Auto. Den Termin einfach anfragen.',
+      tuev: 'TÜV und AU (Hauptuntersuchung und Abgasuntersuchung) machen wir auch für dein Auto. Frag einfach einen Termin an.',
       probefahrt: 'Probefahrt auf Wunsch mit Kurzzeitkennzeichen. Besichtigung Montag bis Samstag in der Escherstraße.',
     },
     autos: sortiert.map((a) => {
