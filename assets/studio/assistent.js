@@ -1,0 +1,324 @@
+// KMC Motors · Assistent
+// Beantwortet Fragen zu Bestand, Öffnungszeiten, Anfahrt und Leistungen direkt im Browser aus wissen.json.
+// Nichts verlässt den Browser. Ist in konfiguration.json ein assistent.endpoint gesetzt (z. B. der Worker
+// aus tools/assistent-worker.js), gehen freie Fragen zusätzlich an ein Sprachmodell; fällt das aus, antwortet die lokale Logik.
+(() => {
+  const fenster = document.getElementById('ki');
+  const startKnopf = document.querySelector('[data-ki-oeffnen]');
+  if (!fenster || !startKnopf) return;
+  const basis = fenster.dataset.basis || '';
+  const verlauf = fenster.querySelector('[data-ki-verlauf]');
+  const form = fenster.querySelector('[data-ki-form]');
+  const feld = form.elements.frage;
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = null; // Wissen
+  let ladeW = null;
+  let letzteAutos = []; // für „der erste“, „Probefahrt“ usw.
+  const gespraech = []; // für das Sprachmodell
+
+  const holeWissen = () => ladeW || (ladeW = fetch(`${basis}assets/studio/wissen.json`, { cache: 'no-cache' }).then((r) => r.json()).then((j) => (W = j)));
+
+  /* ---------- Öffnen / Schließen ---------- */
+  const offen = () => !fenster.hidden;
+  function oeffnen(frage) {
+    if (!offen()) {
+      fenster.hidden = false;
+      requestAnimationFrame(() => fenster.classList.add('ist-offen'));
+      startKnopf.setAttribute('aria-expanded', 'true');
+      document.documentElement.classList.add('ki-auf');
+      if (!verlauf.childElementCount) begruessen();
+    }
+    if (frage) frageStellen(frage);
+    else if (matchMedia('(min-width: 601px)').matches) setTimeout(() => feld.focus(), 60);
+  }
+  function schliessen() {
+    fenster.classList.remove('ist-offen');
+    startKnopf.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('ki-auf');
+    setTimeout(() => { fenster.hidden = true; }, ruhig ? 0 : 280);
+    startKnopf.focus({ preventScroll: true });
+  }
+  startKnopf.addEventListener('click', () => (offen() ? schliessen() : oeffnen()));
+  fenster.querySelector('[data-ki-zu]').addEventListener('click', schliessen);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && offen()) schliessen(); });
+  document.querySelectorAll('[data-ki-frage]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); oeffnen(el.dataset.kiFrage); }));
+  startKnopf.addEventListener('pointerenter', holeWissen, { once: true });
+
+  /* ---------- Bausteine fürs Fenster ---------- */
+  const el = (tag, klasse, text) => { const x = document.createElement(tag); if (klasse) x.className = klasse; if (text != null) x.textContent = text; return x; };
+  const nachUnten = () => verlauf.scrollTo({ top: verlauf.scrollHeight, behavior: ruhig ? 'auto' : 'smooth' });
+  const wa = (t) => `https://wa.me/${W.betrieb.whatsappLink}?text=${encodeURIComponent(t)}`;
+  const euro = (n) => n.toLocaleString('de-DE') + ' €';
+
+  function nutzer(text) {
+    const b = el('div', 'ki-msg ki-msg--du'); b.append(el('p', null, text)); verlauf.append(b); nachUnten();
+  }
+  // teile: Strings (Absätze), {liste:[...]}, {autos:[...]}, {links:[{t,href,haupt}]}, {chips:[...]}
+  function bot(teile) {
+    const b = el('div', 'ki-msg');
+    for (const t of teile) {
+      if (!t) continue;
+      if (typeof t === 'string') b.append(el('p', null, t));
+      else if (t.liste) { const ul = el('ul'); t.liste.forEach((x) => ul.append(el('li', null, x))); b.append(ul); }
+      else if (t.autos) b.append(autoKarten(t.autos));
+      else if (t.links) { const d = el('div', 'ki-links'); t.links.forEach((l) => { const a = el('a', l.haupt ? 'ki-link ki-link--haupt' : 'ki-link', l.t); a.href = l.href; if (/^https?:/.test(l.href)) { a.target = '_blank'; a.rel = 'noopener'; } d.append(a); }); b.append(d); }
+      else if (t.chips) { const d = el('div', 'ki-chips'); t.chips.forEach((c) => { const k = el('button', 'ki-chip', c); k.type = 'button'; k.addEventListener('click', () => frageStellen(c)); d.append(k); }); b.append(d); }
+    }
+    verlauf.append(b); nachUnten();
+  }
+  function tippt() {
+    const t = el('div', 'ki-msg ki-msg--tippt'); t.setAttribute('aria-label', 'Assistent schreibt');
+    t.append(el('i'), el('i'), el('i')); verlauf.append(t); nachUnten(); return t;
+  }
+  function autoKarten(liste) {
+    const d = el('div', 'ki-autos');
+    for (const a of liste) {
+      const k = el('a', 'ki-auto'); k.href = basis + a.url;
+      if (a.bild) { const img = el('img'); img.src = a.bildExtern ? a.bild : basis + a.bild; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 96; img.height = 72; k.append(img); }
+      else k.append(el('span', 'ki-auto__leer', 'Fotos folgen'));
+      const t = el('span', 'ki-auto__t');
+      t.append(el('b', null, a.model), el('span', 'ki-auto__p', a.preisText), el('span', 'ki-auto__d', [a.ez && `EZ ${a.ez}`, a.kmText, a.kraftstoff].filter(Boolean).join(' · ')));
+      k.append(t); d.append(k);
+    }
+    return d;
+  }
+
+  /* ---------- Sprache verstehen ---------- */
+  const norm = (s) => ' ' + s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/(\d)\.(\d{3})/g, '$1$2').replace(/[!?.,;:()"]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const hat = (n, ...w) => w.some((x) => n.includes(x));
+  // Zahl mit k/tsd/Punkten: „20k“, „20.000“, „20 tausend“, „20“ (bei Preisen unter 1000 → Tausend)
+  const leseZahl = (z, einheit, alsPreis) => {
+    let n = +String(z).replace(/\./g, '').replace(',', '.');
+    if (/^(k|tsd|tausend)/.test(einheit || '')) n *= 1000;
+    else if (alsPreis && n > 0 && n < 1000) n *= 1000;
+    return Math.round(n);
+  };
+  const ARTEN = [['suv', 'SUV'], ['gelaende', 'SUV'], ['offroad', 'SUV'], ['kombi', 'Limousine & Kombi'], ['limousine', 'Limousine & Kombi'], ['kompakt', 'Kompakt'], ['kleinwagen', 'Kompakt'], ['stadtauto', 'Kompakt'], ['transporter', 'Transporter'], ['bus', 'Transporter'], ['kastenwagen', 'Transporter'], ['sprinter', 'Transporter']];
+  const FREMD = ['tesla', 'bmw', 'vw', 'volkswagen', 'golf', 'porsche', 'toyota', 'ford', 'skoda', 'seat', 'cupra', 'renault', 'peugeot', 'citroen', 'fiat', 'kia', 'mazda', 'nissan', 'volvo', 'mini', 'smart', 'jeep', 'dacia', 'honda', 'lexus', 'jaguar', 'bentley', 'ferrari', 'lamborghini', 'polo', 'passat', 'tiguan', 'audi', 'opel', 'hyundai', 'maserati'];
+  const NAMEN = { vw: 'VW', bmw: 'BMW', citroen: 'Citroën' };
+  const STOFFE = [['diesel', 'Diesel'], ['benzin', 'Benzin'], ['benziner', 'Benzin'], ['hybrid', 'Hybrid'], ['elektro', 'Elektro'], ['e-auto', 'Elektro']];
+
+  function sucheVerstehen(n) {
+    const f = {};
+    let m;
+    if ((m = n.match(/(?:unter|bis|max(?:imal)?|hoechstens|weniger als|budget(?: von)?|<)\s*(\d[\d.,]*)\s*(k|tsd|tausend)?\s*(?:euro|eur|€)?(?!\s*(?:km|kilometer|tkm))/))) f.max = leseZahl(m[1], m[2], true);
+    if ((m = n.match(/(?:ab|ueber|mehr als|mindestens)\s*(\d[\d.,]*)\s*(k|tsd|tausend)?\s*(?:euro|eur|€)(?!\s*km)/))) f.min = leseZahl(m[1], m[2], true);
+    if ((m = n.match(/(?:unter|bis|max(?:imal)?|weniger als|hoechstens)\s*(\d[\d.,]*)\s*(k|tsd|tausend)?\s*(?:km|kilometer|tkm)/))) { f.maxKm = leseZahl(m[1], m[2], false); if (f.maxKm < 1000) f.maxKm *= 1000; }
+    if ((m = n.match(/(?:ab|neuer als|nach|baujahr ab|ez ab|juenger als)\s*((?:19|20)\d\d)/))) f.abJahr = +m[1];
+    for (const [w, a] of ARTEN) if (n.includes(w)) f.art = a;
+    for (const [w, s] of STOFFE) if (n.includes(w)) f.stoff = s;
+    if (hat(n, 'automatik', 'automatisch', 'dsg', 'dct')) f.automatik = true;
+    if (hat(n, 'guenstig', 'billig', 'preiswert', 'guenstigste', 'billigste')) f.sort = 'pa';
+    if (hat(n, 'teuerste', 'teuer', 'exklusiv', 'luxus')) f.sort = 'pd';
+    if (hat(n, 'neueste', 'neuste', 'juengste', 'aktuellste')) f.sort = 'ez';
+    if (hat(n, 'wenig km', 'wenigsten km', 'wenig kilometer', 'kaum gelaufen')) f.sort = 'km';
+    // Marken und Modelle aus dem echten Bestand
+    const marken = [...new Set(W.autos.map((a) => a.make.toLowerCase()))];
+    for (const mk of marken) { const k = norm(mk).trim(); if (n.includes(k) || (k === 'mercedes-benz' && hat(n, 'mercedes', 'benz', ' mb '))) f.marke = mk; }
+    if (hat(n, ' land rover', 'range rover', ' range ')) f.marke = 'land rover';
+    // Marke, die wir gerade nicht haben
+    if (!f.marke) { const fremd = FREMD.find((m) => new RegExp(` ${m}s? `).test(n)); if (fremd) f.fehltMarke = fremd; }
+    f.modell = W.autos.filter((a) => modellWoerter(a).some((w) => n.includes(' ' + w + ' ') || n.includes(' ' + w)));
+    return f;
+  }
+  // markante Wörter je Auto: „levante“, „velar“, „glc400d“, „glc“, „s350d“, „i30“, „adam“, „s6“ …
+  function modellWoerter(a) {
+    const roh = norm(a.model.replace(a.make, '')).trim().split(' ');
+    const w = new Set();
+    for (const x of roh) {
+      if (x.length < 2 || /^(\d[\d.]*|d|tdi|cdi|amg|4matic|q4|dynamic|hse|r|jam|dct|night|bluetec|automatik|hybrid|sport|1)$/.test(x)) continue;
+      w.add(x);
+      const kurz = x.match(/^([a-z]+)\d/); if (kurz && kurz[1].length >= 2 && kurz[1] !== 'tdv') w.add(kurz[1]);
+    }
+    if (/range rover sport/i.test(a.model)) w.add('range rover sport');
+    if (/velar/i.test(a.model)) w.add('velar');
+    if (/s350/i.test(a.model)) w.add('s-klasse'), w.add('s klasse');
+    return [...w];
+  }
+  const istSuche = (n, f) => f.max || f.min || f.maxKm || f.abJahr || f.art || f.stoff || f.automatik || f.sort || f.marke || f.modell.length
+    || hat(n, ' auto', 'wagen', 'fahrzeug', 'bestand', 'angebot', 'habt ihr', 'haben sie', 'gibt es', 'zeig', 'suche', 'such ', 'empfehl', 'familie', 'erstes auto', 'anfaenger');
+
+  function filtere(f) {
+    let l = W.autos.filter((a) => (!f.art || a.art === f.art) && (!f.stoff || a.kraftstoff === f.stoff) && (!f.max || (a.preis && a.preis <= f.max)) && (!f.min || a.preis >= f.min)
+      && (!f.maxKm || (a.km && a.km <= f.maxKm)) && (!f.abJahr || a.jahr >= f.abJahr) && (!f.marke || a.make.toLowerCase() === f.marke)
+      && (!f.automatik || /automatik|dct|dsg|doppelkupplung/i.test(a.getriebe)));
+    const cmp = { pa: (a, b) => a.preis - b.preis, pd: (a, b) => b.preis - a.preis, ez: (a, b) => b.ezWert - a.ezWert, km: (a, b) => a.km - b.km };
+    if (f.sort) l = [...l].sort(cmp[f.sort]);
+    return l;
+  }
+  // Link auf die Bestandsseite mit denselben Filtern
+  function bestandLink(f) {
+    const q = new URLSearchParams();
+    if (f.art) q.set('art', f.art);
+    if (f.stoff) q.set('fuel', f.stoff);
+    if (f.max) { const g = [10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000].find((x) => x >= f.max); if (g) q.set('max', g); }
+    if (f.marke) q.set('q', f.marke);
+    if (f.sort) q.set('sort', f.sort);
+    return `${basis}bestand/${q.toString() ? '?' + q : ''}`;
+  }
+  const beschreibung = (f) => [f.art, f.stoff, f.marke && W.autos.find((a) => a.make.toLowerCase() === f.marke)?.make, f.automatik && 'mit Automatik', f.max && `bis ${euro(f.max)}`, f.min && `ab ${euro(f.min)}`, f.maxKm && `unter ${f.maxKm.toLocaleString('de-DE')} km`, f.abJahr && `ab Baujahr ${f.abJahr}`].filter(Boolean).join(', ');
+
+  function jetztStatus() {
+    const P = Object.fromEntries(new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+    const tag = { Mo: 1, Di: 2, Mi: 3, Do: 4, Fr: 5, Sa: 6, So: 0 }[P.weekday.replace('.', '')];
+    const jetzt = P.hour.padStart(2, '0') + ':' + P.minute;
+    const Z = W.betrieb.zeiten;
+    const heute = Z.find((z) => z.d.includes(tag));
+    const uhr = (t) => t.replace(':00', '') + ' Uhr';
+    if (heute && jetzt >= heute.v && jetzt < heute.b) return `Gerade geöffnet, heute bis ${uhr(heute.b)}.`;
+    if (heute && jetzt < heute.v) return `Gerade geschlossen, heute ab ${uhr(heute.v)} geöffnet.`;
+    for (let i = 1; i < 8; i++) { const d = (tag + i) % 7, z = Z.find((x) => x.d.includes(d)); if (z) return `Gerade geschlossen, wieder ${i === 1 ? 'morgen' : ['am Sonntag', 'am Montag', 'am Dienstag', 'am Mittwoch', 'am Donnerstag', 'am Freitag', 'am Samstag'][d]} ab ${uhr(z.v)}.`; }
+    return '';
+  }
+
+  const kontaktLinks = (text) => ({ links: [{ t: 'Per WhatsApp fragen', href: wa(text), haupt: true }, { t: `Anrufen: ${W.betrieb.telefon}`, href: `tel:${W.betrieb.telefonLink}` }] });
+  const anfrageText = (a, was = 'Besichtigung') => `Hallo KMC Motors, ich interessiere mich für den ${a.model}, ${a.preisText} (Fahrzeug-ID ${a.id}). Ich hätte gern einen Termin zur ${was}.`;
+
+  // Antwort aus der lokalen Logik
+  function antworte(frage) {
+    const n = norm(frage);
+    const f = sucheVerstehen(n);
+    const B = W.betrieb, L = W.leistungen;
+
+    // Bezug auf vorherige Autos
+    const nr = n.match(/\b(erste|ersten|zweite|zweiten|dritte|dritten|letzte|letzten)\b/);
+    if (nr && letzteAutos.length) {
+      const i = { erste: 0, ersten: 0, zweite: 1, zweiten: 1, dritte: 2, dritten: 2, letzte: letzteAutos.length - 1, letzten: letzteAutos.length - 1 }[nr[1]];
+      if (letzteAutos[i]) f.modell = [letzteAutos[i]];
+    }
+
+    if (hat(n, ' hallo', ' hi ', ' hey', 'moin', 'servus', 'guten tag', 'guten morgen', 'guten abend', 'merhaba', 'selam', 'hello') && n.trim().split(' ').length <= 4 && !istSuche(n, f))
+      return ['Hallo! Ich helfe Ihnen gern bei Fragen zu unseren Autos, Öffnungszeiten und Leistungen.', { chips: ['Welche SUVs habt ihr?', 'Autos unter 15.000 €', 'Habt ihr heute offen?'] }];
+    if (hat(n, 'danke', 'dankeschoen', 'super', 'top', 'perfekt', 'tesekkur', 'thanks') && n.trim().split(' ').length <= 4)
+      return ['Gern! Wenn Sie ein Auto ansehen möchten, schreiben Sie uns einfach kurz.', kontaktLinks('Hallo KMC Motors, ich habe eine Frage.')];
+
+    // Probefahrt / Termin
+    if (hat(n, 'probefahrt', 'probe fahren', 'probefahren', 'besichtig', 'anschauen', 'ansehen', 'termin', 'vorbeikommen', 'reservier')) {
+      const a = f.modell[0] || (letzteAutos.length === 1 && letzteAutos[0]);
+      const was = hat(n, 'probe') ? 'Probefahrt' : 'Besichtigung';
+      if (a) return [`Gern! Für den ${a.model} machen wir die ${was} am besten direkt per WhatsApp aus. Die Nachricht ist schon vorbereitet.`, { autos: [a] }, kontaktLinks(anfrageText(a, was)), L.probefahrt];
+      return [`${L.probefahrt} Für welches Auto?`, { chips: W.autos.slice(0, 4).map((x) => `Probefahrt ${x.model.replace(x.make + ' ', '')}`) }, kontaktLinks(`Hallo KMC Motors, ich möchte gern einen Termin zur ${was}.`)];
+    }
+
+    // Ein bestimmtes Auto
+    if (f.modell.length === 1 && !f.art && !f.max && !f.stoff) {
+      const a = f.modell[0];
+      letzteAutos = [a];
+      const fakten = [a.ez && `Erstzulassung ${a.ez}`, a.kmText, a.leistung, a.kraftstoffText, a.getriebe].filter(Boolean);
+      const teil = [`Der ${a.model} kostet ${a.preisText}.`, { liste: fakten }];
+      if (hat(n, 'ausstattung', 'extras', 'features', 'hat er', 'hat der') && a.ausstattung.length) teil.push('Ausstattung, unter anderem:', { liste: a.ausstattung.slice(0, 8) });
+      teil.push({ autos: [a] }, { links: [{ t: 'Datenblatt ansehen', href: basis + a.url, haupt: true }, { t: 'Per WhatsApp anfragen', href: wa(anfrageText(a)) }] }, { chips: ['Probefahrt vereinbaren', 'Gibt es Garantie?'] });
+      return teil;
+    }
+
+    // Öffnungszeiten
+    if (hat(n, 'offen', 'geoeffnet', 'oeffnungszeit', 'uhrzeit', 'wann habt', 'wann haben', 'heute auf', 'geschlossen', 'sonntag', 'samstag', 'feiertag', 'wann kann ich vorbei'))
+      return [hat(n, 'sonntag', 'feiertag') ? 'Sonntags und an Feiertagen haben wir geschlossen.' : hat(n, 'samstag') ? 'Samstags haben wir von 10 bis 16 Uhr geöffnet.' : null,
+        jetztStatus(), { liste: B.zeitenText }, { links: [{ t: 'Route planen', href: B.route }] }];
+
+    // Anfahrt
+    if (hat(n, ' wo ', 'adresse', 'anfahrt', 'route', 'finde ich', 'standort', 'parken', 'parkplatz', 'wie komme', 'bahn', ' kvb', 'navi'))
+      return [`Sie finden uns in der ${B.strasse}, ${B.plz} ${B.ort}.`, { links: [{ t: 'Route planen', href: B.route, haupt: true }, { t: 'Zur Karte', href: `${basis}index.html#kontakt` }] }, jetztStatus()];
+
+    // Kontakt
+    if (hat(n, 'telefon', 'nummer', 'anrufen', 'whatsapp', 'e-mail', 'email', ' mail', 'kontakt', 'erreich', 'rueckruf'))
+      return ['So erreichen Sie uns:', { liste: [`Telefon: ${B.telefon}`, `WhatsApp: ${B.whatsapp}`, `E-Mail: ${B.email}`] }, kontaktLinks('Hallo KMC Motors, ich habe eine Frage.')];
+
+    // Leistungen
+    if (hat(n, 'garantie', 'gewaehrleistung')) return [L.garantie, kontaktLinks('Hallo KMC Motors, ich habe eine Frage zur Garantie.')];
+    if (hat(n, 'dekra', 'siegel', 'zustandsbericht', 'geprueft', 'pruefbericht')) return [L.dekra];
+    if (hat(n, 'gutachten', 'unfall', 'schaden', 'versicherung', 'wertminderung', 'gutachter')) return [L.gutachten, kontaktLinks('Hallo KMC Motors, ich brauche ein Kfz-Gutachten.')];
+    if (hat(n, 'kennzeichen', 'kurzzeit', 'ueberfuehrung', 'export', 'zulassung', 'anmelden', 'ausland')) return [L.kennzeichen, kontaktLinks('Hallo KMC Motors, ich brauche ein Kennzeichen.')];
+    if (hat(n, 'tuev', ' hu ', ' au ', 'hauptuntersuchung', 'abgasuntersuchung', 'plakette')) return [L.tuev, kontaktLinks('Hallo KMC Motors, ich hätte gern einen Termin für TÜV und AU.')];
+    if (hat(n, 'tuerkisch', 'englisch', 'english', 'turkce', 'sprache', 'sprechen sie', 'sprecht ihr')) return [`Wir beraten Sie auf ${B.sprachen.join(', ')}.`];
+    if (hat(n, 'leistung', 'service', 'was bietet', 'was macht ihr', 'was koennt ihr'))
+      return ['Neben dem Verkauf bieten wir:', { liste: ['Garantie bis 24 Monate', 'DEKRA-Siegel auf Wunsch', 'Kfz-Gutachten nach Unfall', 'Kurzzeit- und Exportkennzeichen', 'TÜV und AU'] }, { chips: ['Gibt es Garantie?', 'Gutachten nach Unfall', 'Exportkennzeichen'] }];
+
+    // Was ich nicht sicher weiß: ehrlich weitergeben
+    if (hat(n, 'finanzier', 'raten', 'kredit', 'leasing', 'monatlich', 'ratenkauf'))
+      return ['Zu Finanzierung und Raten kann ich Ihnen hier nichts Verbindliches sagen. Fragen Sie das Team direkt, dann bekommen Sie eine echte Auskunft.', kontaktLinks(`Hallo KMC Motors, ich habe eine Frage zur Finanzierung${letzteAutos[0] ? ` für den ${letzteAutos[0].model}` : ''}.`)];
+    if (hat(n, 'inzahlung', 'in zahlung', 'eintausch', 'ankauf', 'mein auto verkaufen', 'auto verkaufen', 'kauft ihr', 'kaufen sie auch'))
+      return ['Ob und zu welchem Preis wir Ihr Auto nehmen, klärt das Team am besten direkt mit Ihnen, am schnellsten mit ein paar Fotos per WhatsApp.', kontaktLinks('Hallo KMC Motors, ich möchte mein Auto verkaufen bzw. in Zahlung geben. Marke/Modell: , Baujahr: , km: ')];
+    if (hat(n, 'verhandel', 'rabatt', 'nachlass', 'letzter preis', 'preis runter', 'festpreis'))
+      return ['Über den Preis spricht das Team gern persönlich mit Ihnen.', kontaktLinks(`Hallo KMC Motors, ich interessiere mich für ${letzteAutos[0] ? `den ${letzteAutos[0].model}` : 'eines Ihrer Autos'}.`)];
+
+    // Gesuchte Marke gerade nicht da
+    if (f.fehltMarke) {
+      const m = NAMEN[f.fehltMarke] || f.fehltMarke[0].toUpperCase() + f.fehltMarke.slice(1);
+      return [`Einen ${m} haben wir gerade nicht im Bestand. Der Bestand wechselt aber oft, wir melden uns gern, wenn einer reinkommt.`,
+        { links: [{ t: 'Suchauftrag per WhatsApp', href: wa(`Hallo KMC Motors, ich suche einen ${m}. Bitte melden Sie sich, wenn einer reinkommt.`), haupt: true }, { t: 'Ganzen Bestand ansehen', href: `${basis}bestand/` }] }];
+    }
+
+    // Bestand
+    if (istSuche(n, f)) {
+      const liste = f.modell.length > 1 ? f.modell : filtere(f);
+      const was = beschreibung(f);
+      if (!liste.length) {
+        const ohnePreis = f.max ? filtere({ ...f, max: 0, sort: 'pa' }) : [];
+        return [`Dazu habe ich gerade nichts im Bestand${was ? ` (${was})` : ''}. Oft kommt in wenigen Tagen etwas Passendes rein.`,
+          ohnePreis.length ? `Am nächsten dran ist der ${ohnePreis[0].model} für ${ohnePreis[0].preisText}.` : null,
+          ohnePreis.length ? { autos: [ohnePreis[0]] } : null,
+          { links: [{ t: 'Suchauftrag per WhatsApp', href: wa(`Hallo KMC Motors, ich suche: ${was || frage}. Bitte melden Sie sich, wenn etwas reinkommt.`), haupt: true }, { t: 'Ganzen Bestand ansehen', href: `${basis}bestand/` }] }];
+      }
+      letzteAutos = liste.slice(0, 3);
+      const kopf = was ? `${liste.length === 1 ? 'Passend dazu habe ich ein Auto' : `Passend dazu habe ich ${liste.length} Autos`} (${was}):` : `Wir haben gerade ${liste.length} Autos im Bestand. Eine Auswahl:`;
+      return [kopf, { autos: letzteAutos },
+        { links: [{ t: liste.length > 3 ? `Alle ${liste.length} ansehen` : 'Im Bestand ansehen', href: bestandLink(f), haupt: true }] },
+        { chips: letzteAutos.length > 1 ? ['Probefahrt beim ersten', 'Was kostet der zweite?', 'Gibt es Garantie?'] : ['Probefahrt vereinbaren', 'Gibt es Garantie?'] }];
+    }
+    return null;
+  }
+
+  /* ---------- Optional: Sprachmodell über eigenen Endpunkt ---------- */
+  async function frageModell(frage) {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(W.assistent.endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ frage, verlauf: gespraech.slice(-8) }), signal: ctl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (!j.antwort) throw new Error('leer');
+      const autos = (j.autos || []).map((id) => W.autos.find((a) => a.id === id)).filter(Boolean).slice(0, 3);
+      if (autos.length) letzteAutos = autos;
+      return [...String(j.antwort).split(/\n{2,}/).map((x) => x.trim()).filter(Boolean), autos.length ? { autos } : null];
+    } finally { clearTimeout(t); }
+  }
+
+  async function frageStellen(frage) {
+    frage = String(frage || '').trim().slice(0, 300);
+    if (!frage) return;
+    if (!offen()) oeffnen();
+    nutzer(frage);
+    feld.value = '';
+    const t = tippt();
+    const start = performance.now();
+    let teile = null;
+    try {
+      await holeWissen();
+      const lokal = antworte(frage);
+      // Klare Fälle (Bestand, Zeiten, Kontakt …) beantwortet die lokale Logik, freie Fragen das Modell, falls angeschlossen
+      if (W.assistent?.endpoint && !lokal) { try { teile = await frageModell(frage); } catch { teile = null; } }
+      if (!teile) teile = lokal;
+    } catch { teile = null; }
+    if (!teile) teile = [
+      'Das kann ich Ihnen nicht sicher beantworten. Am besten fragen Sie das Team direkt, die Antwort kommt meist am selben Tag.',
+      W ? kontaktLinks(`Hallo KMC Motors, ich habe eine Frage: ${frage}`) : null,
+      { chips: ['Welche Autos habt ihr?', 'Öffnungszeiten', 'Wo seid ihr?'] }];
+    gespraech.push({ rolle: 'kunde', text: frage });
+    const warte = Math.max(0, (ruhig ? 0 : 420) - (performance.now() - start));
+    setTimeout(() => {
+      t.remove(); bot(teile);
+      gespraech.push({ rolle: 'assistent', text: teile.filter((x) => typeof x === 'string').join(' ') });
+    }, warte);
+  }
+
+  function begruessen() {
+    holeWissen().then(() => {
+      const top = W.autos.find((a) => a.hero) || W.autos[0];
+      bot([`Hallo! Ich bin der Assistent von ${W.betrieb.name}. Fragen Sie mich nach Autos, Preisen, Öffnungszeiten oder Probefahrten.`,
+        jetztStatus(),
+        { chips: ['Welche SUVs habt ihr?', 'Autos unter 15.000 €', top ? `Was kostet der ${top.model.replace(top.make + ' ', '')}?` : 'Was habt ihr im Bestand?', 'Wo seid ihr?'] }]);
+    }).catch(() => bot(['Hallo! Gerade kann ich den Bestand nicht laden. Schreiben Sie uns gern direkt.', { links: [{ t: 'WhatsApp', href: document.querySelector('.dock a:last-child')?.href || '#' }] }]));
+  }
+
+  form.addEventListener('submit', (e) => { e.preventDefault(); frageStellen(feld.value); });
+})();

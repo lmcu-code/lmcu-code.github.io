@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const V = '1796180000';
+const V = '1796270000';
 // KMC Motors · Richtung A „Studio“: baut Startseite + Fahrzeugseiten aus cars.json und konfiguration.json.
 //   node bauen.mjs <repo-ordner> <ausgabe-ordner>
 import fs from 'node:fs';
@@ -38,6 +38,8 @@ function rahmen({ basis, titel, beschreibung, body, robots = 'noindex, nofollow'
 <meta name="description" content="${esc(beschreibung)}">
 <meta name="robots" content="${robots}">
 <meta name="theme-color" content="#0A0A0B">
+<meta name="color-scheme" content="dark light">
+<script>try{if(localStorage.getItem('kmc-modus')==='hell'){document.documentElement.dataset.modus='hell';document.querySelector('meta[name=theme-color]').content='#F3F1EC'}}catch(e){}</script>
 ${DOMAIN ? `<link rel="canonical" href="${DOMAIN}/${pfad}">` : ''}
 <meta property="og:title" content="${esc(titel)}">
 <meta property="og:description" content="${esc(beschreibung)}">
@@ -49,6 +51,7 @@ ${DOMAIN ? `<link rel="canonical" href="${DOMAIN}/${pfad}">` : ''}
 <link rel="stylesheet" href="${basis}assets/studio/studio.css?v=${V}">
 </head>
 <body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="page">
 ${kopf(basis, aktiv)}
@@ -56,7 +59,9 @@ ${body}
 ${fuss(basis)}
 </div>
 ${leiste()}
+${assistent(basis)}
 <script src="${basis}assets/studio/studio.js?v=${V}" defer></script>
+<script src="${basis}assets/studio/assistent.js?v=${V}" defer></script>
 </body>
 </html>
 `;
@@ -69,7 +74,7 @@ function kopf(basis, aktiv = '') {
 <div class="wrap top__in">
 <a class="top__logo" href="${basis || './'}"><img src="${basis}assets/logo/kmc-logo.svg" alt="KMC Motors Köln, zur Startseite" width="946" height="268"></a>
 <nav class="top__nav" aria-label="Hauptnavigation"><a href="${basis}bestand/"${ak('bestand')}>Bestand</a><a href="${h}#leistungen">Leistungen</a><a href="${h}#ablauf">Ablauf</a><a href="${h}#kontakt">Kontakt</a></nav>
-<div class="top__act"><a class="top__bestand" href="${basis}bestand/"${ak('bestand')}>Bestand</a><a class="top__tel" href="tel:${B.telefonLink}">${esc(B.telefon)}</a><a class="btn" href="${wa('Hallo KMC Motors, ich habe eine Frage.')}">Anfragen</a></div>
+<div class="top__act"><button class="modus" type="button" data-modus-knopf aria-pressed="false" aria-label="Helles Design" title="Hell / Dunkel"><svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z"/></svg></button><a class="top__bestand" href="${basis}bestand/"${ak('bestand')}>Bestand</a><a class="top__tel" href="tel:${B.telefonLink}">${esc(B.telefon)}</a><a class="btn" href="${wa('Hallo KMC Motors, ich habe eine Frage.')}">Anfragen</a></div>
 </div>
 </header>`;
 }
@@ -84,11 +89,39 @@ function fuss(basis) {
 </footer>`;
 }
 
+// KI-Assistent: Knopf + Fenster. Inhalt und Logik in assets/studio/assistent.js, Wissen in assets/studio/wissen.json
+function assistent(basis) {
+  return `<button class="ki-start" type="button" data-ki-oeffnen aria-controls="ki" aria-expanded="false"><span class="ki-start__punkt" aria-hidden="true"></span><span class="ki-start__t">Fragen? <b>Assistent</b></span></button>
+<section class="ki" id="ki" role="dialog" aria-modal="false" aria-labelledby="ki-titel" data-basis="${basis}" hidden>
+<header class="ki__kopf"><span class="ki__marke" aria-hidden="true">KMC</span><div><h2 id="ki-titel">KMC Assistent</h2><p><i aria-hidden="true"></i>Antwortet sofort · Bestand, Zeiten, Leistungen</p></div><button type="button" class="ki__zu" data-ki-zu aria-label="Assistent schließen"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></header>
+<div class="ki__verlauf" data-ki-verlauf aria-live="polite"></div>
+<form class="ki__eingabe" data-ki-form><label class="ki__unsichtbar" for="ki-frage">Ihre Frage</label><input id="ki-frage" name="frage" autocomplete="off" enterkeyhint="send" placeholder="z. B. SUV unter 30.000 €" maxlength="300"><button type="submit" aria-label="Senden"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button></form>
+<p class="ki__fein">Automatische Antworten aus unseren Fahrzeugdaten, ohne Gewähr. Verbindlich ist die Auskunft im Autohaus.</p>
+</section>`;
+}
+
 function leiste() {
   return `<nav class="dock" aria-label="Schnellkontakt"><a href="tel:${B.telefonLink}">Anrufen</a><a href="${wa('Hallo KMC Motors, ich habe eine Frage.')}">WhatsApp</a></nav>`;
 }
 
 const istBeispiel = (a) => a.sample !== false;
+// Eigene WebP-Fotos (von tools/bilder-holen.py über GitHub Actions). Fehlt ein Auto, nehmen wir die mobile.de-Größen.
+const BILDER = (() => { try { return JSON.parse(fs.readFileSync(path.join(repo, 'assets/autos/bilder.json'), 'utf8')); } catch { return {}; } })();
+const GROESSE = { karte: '(max-width:600px) 100vw, (max-width:980px) 50vw, 410px', gross: '(max-width:980px) 100vw, 720px', seite: '(max-width:980px) 100vw, 760px' };
+function foto(a, basis, { sizes, eager = false, extra = '' }) {
+  const b = BILDER[a.id];
+  const alt = esc(`${a.model}, Foto aus dem Inserat`);
+  const lade = eager ? ' loading="eager" fetchpriority="high"' : ' loading="lazy"';
+  if (b) {
+    const mitte = b.breiten.find((w) => w >= 800) || b.breiten.at(-1);
+    const set = b.breiten.map((w) => `${basis}assets/autos/${a.id}-${w}.webp ${w}w`).join(', ');
+    return `<img src="${basis}assets/autos/${a.id}-${mitte}.webp" srcset="${set}" sizes="${sizes}" width="${b.w}" height="${b.h}" alt="${alt}"${lade} decoding="async" data-foto${extra}>`;
+  }
+  const set = [a.imgS && `${a.imgS} 640w`, `${a.img} 1600w`].filter(Boolean).join(', ');
+  return `<img src="${esc(a.imgS || a.img)}" srcset="${esc(set)}" sizes="${sizes}" width="1600" height="1200" alt="${alt}"${lade} decoding="async" data-foto${extra}>`;
+}
+// Unscharfes Mini-Vorschaubild und Grundfarbe, solange das Foto lädt
+const vorschau = (a) => (BILDER[a.id] ? ` style="--lqip:url('${BILDER[a.id].lqip}');--farbe:${BILDER[a.id].farbe}"` : '');
 const zahl = (x) => +String(x || '').replace(/[^\d]/g, '') || 0;
 const ezWert = (a) => { const [m, y] = String(a.year).split('/'); return +y * 12 + +m; };
 const datenAttr = (a, i) => ` data-body="${esc(a.body || '')}" data-fuel="${esc(kraftstoff(a))}" data-q="${esc(`${a.make} ${a.model} ${a.body || ''} ${a.fuel || ''}`.toLowerCase())}" data-p="${zahl(a.price)}" data-km="${zahl(a.km)}" data-ez="${ezWert(a)}" data-o="${i}"`;
@@ -119,7 +152,7 @@ function karte(a, i = 0, basis = '', alle = false) {
   if (!p) return karteOhneFoto(a, i, basis, alle);
   const gross = !alle && i === 0;
   return `<article class="car${alle ? '' : platz(i)}"${datenAttr(a, i)}${!alle && i >= 3 ? ' hidden' : ''}>
-<a class="car__img${a.img ? ' car__img--foto' : ''}" href="${basis}fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true"><img src="${a.img ? (gross ? a.img : p.src) : bild(basis, p.src)}" data-gross="${a.img && !alle ? esc(a.img) : ''}" alt="${esc(p.alt || a.model)}" loading="${(alle ? i < 3 : i === 0) ? 'eager' : 'lazy'}"><span class="car__ez">EZ ${esc(a.year)}</span></a>
+<a class="car__img${a.img ? ' car__img--foto' : ''}"${a.img ? vorschau(a) : ''} href="${basis}fahrzeug/${slug(a.id)}/" tabindex="-1" aria-hidden="true">${a.img ? foto(a, basis, { sizes: gross ? GROESSE.gross : GROESSE.karte, eager: alle ? i < 3 : i === 0 }) : `<img src="${bild(basis, p.src)}" alt="${esc(p.alt || a.model)}" loading="lazy">`}<span class="car__ez">EZ ${esc(a.year)}</span></a>
 <p class="car__tag">${istBeispiel(a) ? 'Beispielfahrzeug' : esc(a.make)}</p>
 <h3><a href="${basis}fahrzeug/${slug(a.id)}/">${esc(a.model)}</a></h3>
 <p class="car__price" data-preis="${zahl(a.price)}">${esc(a.price)}</p>
@@ -308,7 +341,7 @@ function fahrzeugseite(a) {
 <p class="dp__back"><a class="link" href="${basis}bestand/">${ico('M14 8H3M7 4L3 8l4 4')}<span>Zurück zum Bestand</span></a></p>
 <div class="dp__grid">
 <div class="dp__media">
-<figure class="dp__stage${a.img ? ' dp__stage--foto' : ''}${g[start].leer ? ' dp__stage--leer' : ''}"><img id="dp-bild" src="${g[start].ext ? g[start].src : basis + g[start].src}" alt="${esc(g[start].alt || a.model)}" width="1400"></figure>
+<figure class="dp__stage${a.img ? ' dp__stage--foto' : ''}${g[start].leer ? ' dp__stage--leer' : ''}"${a.img ? vorschau(a) : ''}>${a.img ? foto(a, basis, { sizes: GROESSE.seite, eager: true, extra: ' id="dp-bild"' }) : `<img id="dp-bild" src="${basis + g[start].src}" alt="${esc(g[start].alt || a.model)}" width="1400">`}</figure>
 ${g.length > 1 ? `<div class="dp__thumbs" role="list">${g.map((x, i) => `<button type="button" role="listitem" data-src="${basis}${x.src}" data-alt="${esc(x.alt || '')}"${i === start ? ' aria-current="true"' : ''}><img src="${basis}${x.thumb || x.src}" alt="" loading="lazy"><span>${esc(x.label || '')}</span></button>`).join('')}</div>` : ''}
 ${istBeispiel(a) ? '<p class="dp__demo">Beispielfahrzeug · abgebildet ist ein Demo-Modell, nicht das angebotene Auto.</p>' : ''}
 </div>
@@ -404,9 +437,36 @@ ${sortiert.map((a, i) => karte(a, i, basis, true)).join('\n')}
   });
 }
 
+// Wissen für den Assistenten: nur, was auch auf der Seite steht
+function wissen() {
+  const sortiert = [...autos.filter((a) => a.img || a.media?.poster), ...autos.filter((a) => !(a.img || a.media?.poster))];
+  return {
+    stand: new Date().toISOString().slice(0, 10),
+    assistent: { endpoint: cfg.assistent?.endpoint || '' },
+    betrieb: { name: B.name, strasse: strasseLang, plz: B.plz, ort: B.ort, telefon: B.telefon, telefonLink: B.telefonLink, whatsapp: B.whatsapp, whatsappLink: B.whatsappLink, email: B.email, mobilede: B.mobilede,
+      route: `https://www.google.com/maps/dir/?api=1&destination=${adresseQ}`, sprachen: ['Deutsch', 'Türkçe', 'English'],
+      zeiten: cfg.betrieb.oeffnungszeiten.map((o) => ({ d: o.tage.map((t) => TAGNR[t]), v: o.von, b: o.bis })), zeitenText: oeffnung.map((o) => `${o.label}: ${o.zeit}`).concat('Sonntag und feiertags geschlossen') },
+    leistungen: {
+      garantie: 'Garantie bis 24 Monate ist für unsere Gebrauchtwagen möglich. Die genauen Bedingungen nennen wir Ihnen vor dem Kauf.',
+      dekra: 'Auf Wunsch mit DEKRA-Siegel: unabhängige Prüfung von optischem und technischem Zustand, mit Fahrzeugzustandsbericht.',
+      gutachten: 'Kfz-Gutachten nach einem Unfall: Schadenshöhe, Wertminderung, Restwert. Komplette Abwicklung mit der gegnerischen Versicherung.',
+      kennzeichen: 'Kennzeichen für Überführung und Export: Kurzzeitkennzeichen höchstens 5 Tage, Exportkennzeichen 14 Tage bis 1 Jahr.',
+      tuev: 'TÜV und AU (Hauptuntersuchung und Abgasuntersuchung) für Ihr Auto. Den Termin einfach anfragen.',
+      probefahrt: 'Probefahrt auf Wunsch mit Kurzzeitkennzeichen. Besichtigung Montag bis Samstag in der Escherstraße.',
+    },
+    autos: sortiert.map((a) => {
+      const b = BILDER[a.id];
+      return { id: a.id, make: a.make, model: a.model, preis: zahl(a.price), preisText: a.price, km: zahl(a.km), kmText: a.km, ez: a.year, ezWert: ezWert(a), jahr: +String(a.year).split('/').pop(),
+        leistung: a.power || '', kraftstoff: kraftstoff(a), kraftstoffText: a.fuel || '', getriebe: a.gearbox || '', art: a.body || '', url: `fahrzeug/${slug(a.id)}/`,
+        bild: b ? `assets/autos/${a.id}-${b.breiten[0]}.webp` : (a.imgS || ''), bildExtern: !b && !!a.imgS, ausstattung: (a.ausstattung || []).slice(0, 12), hero: !!a.hero };
+    }),
+  };
+}
+
 const schreib = (p, s) => { const z = path.join(aus, p); fs.mkdirSync(path.dirname(z), { recursive: true }); fs.writeFileSync(z, s); };
 schreib('index.html', startseite());
 schreib('bestand/index.html', bestandseite());
+schreib('assets/studio/wissen.json', JSON.stringify(wissen()));
 for (const a of autos) schreib(`fahrzeug/${slug(a.id)}/index.html`, fahrzeugseite(a));
 if (DOMAIN) schreib('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'bestand/', ...autos.map((a) => `fahrzeug/${slug(a.id)}/`), 'impressum.html', 'datenschutz.html'].map((u) => `<url><loc>${DOMAIN}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`gebaut: index.html + bestand/ + ${autos.length} Fahrzeugseiten`);

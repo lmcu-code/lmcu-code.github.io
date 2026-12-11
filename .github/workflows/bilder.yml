@@ -1,0 +1,28 @@
+name: Fahrzeugfotos holen
+# Lädt die Inseratsfotos als WebP ins Repo und baut die Seiten neu, sobald sich der Bestand ändert.
+on:
+  push:
+    branches: [main]
+    paths: [studio/bestand.json, tools/bilder-holen.py, .github/workflows/bilder.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: bilder, cancel-in-progress: false }
+jobs:
+  bilder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: pip install pillow
+      - run: python tools/bilder-holen.py .
+      - run: node studio/bauen.mjs . . studio/bestand.json
+      - name: Änderungen speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add assets/autos index.html bestand fahrzeug sitemap.xml assets/studio/wissen.json
+          git diff --cached --quiet && echo "nichts neu" || (git commit -m "Fahrzeugfotos als WebP aktualisiert" && git push)

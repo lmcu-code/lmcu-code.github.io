@@ -2,6 +2,26 @@
 (() => {
   const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js');
+  /* Hell/Dunkel: Wahl wird gemerkt, Start ist dunkel */
+  const html = document.documentElement;
+  const knopf = document.querySelector('[data-modus-knopf]');
+  const setzeModus = (hell, weich) => {
+    if (weich && !ruhig) { html.classList.add('modus-wechsel'); setTimeout(() => html.classList.remove('modus-wechsel'), 500); }
+    if (hell) html.dataset.modus = 'hell'; else delete html.dataset.modus;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', hell ? '#F3F1EC' : '#0A0A0B');
+    if (knopf) { knopf.setAttribute('aria-pressed', String(hell)); knopf.setAttribute('aria-label', hell ? 'Dunkles Design' : 'Helles Design'); }
+  };
+  setzeModus(html.dataset.modus === 'hell', false);
+  knopf?.addEventListener('click', () => {
+    const hell = html.dataset.modus !== 'hell';
+    setzeModus(hell, true);
+    try { localStorage.setItem('kmc-modus', hell ? 'hell' : 'dunkel'); } catch (e) { /* privat: nur für diesen Besuch */ }
+  });
+  /* Fotos: erst einblenden, wenn sie wirklich geladen sind (vorher liegt das unscharfe Vorschaubild drunter) */
+  document.querySelectorAll('img[data-foto]').forEach((img) => {
+    const da = () => img.classList.add('ist-geladen');
+    if (img.complete && img.naturalWidth) da(); else { img.addEventListener('load', da, { once: true }); img.addEventListener('error', da, { once: true }); }
+  });
   const top = document.querySelector('.top');
   let letztesY = window.scrollY;
   if (top) {
@@ -91,8 +111,13 @@
     const f = document.createElement('iframe');
     f.src = box.dataset.karte; f.title = box.dataset.karteTitel; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer-when-downgrade'; f.allowFullscreen = true;
     const route = box.querySelector('.map__act .link');
+    const adr = box.querySelector('.map__t')?.innerText.replace(/\s*\n\s*/g, ', ') || '';
     box.replaceChildren(f);
-    if (route) { const a = document.createElement('a'); a.className = 'btn map__route'; a.href = route.href; a.textContent = 'Route planen'; box.append(a); }
+    if (route) { /* Route als eigene Leiste unter der Karte, nicht darüber */
+      const l = document.createElement('div'); l.className = 'map__leiste';
+      const t = document.createElement('span'); t.textContent = adr;
+      l.append(t, route); box.append(l);
+    }
     box.classList.replace('map--aus', 'map--an'); box.classList.add('map--live');
   });
   /* Bestand: Filter, Sortierung, drei zeigen + Mehr anzeigen */
@@ -108,8 +133,8 @@
       liste.forEach((k, i) => {
         raster.appendChild(k); k.hidden = i >= 3 && !offen;
         k.classList.toggle('car--gross', i === 0); k.classList.toggle('car--halb', i === 1 || i === 2);
-        const img = k.querySelector('.car__img img');
-        if (i === 0 && img?.dataset.gross && img.src !== img.dataset.gross) img.src = img.dataset.gross;
+        const img = k.querySelector('.car__img img[data-foto]');
+        if (img) img.sizes = i === 0 ? '(max-width:980px) 100vw, 720px' : '(max-width:600px) 100vw, (max-width:980px) 50vw, 410px';
         if (neuAb >= 0 && i >= neuAb && !k.hidden) { k.style.setProperty('--i', i - neuAb); k.classList.add('neu'); zaehle(k); }
       });
       document.querySelector('[data-leer]').hidden = liste.length > 0;
