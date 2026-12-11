@@ -483,6 +483,92 @@ ${sortiert.map((a, i) => karte(a, i, basis, true)).join('\n')}
   });
 }
 
+// Landeseite für die NFC-Karte (kmcmotors.de/k): Bewertung, Kontakt speichern, WhatsApp, Bestand. Nicht für Suchmaschinen.
+const BEWERTEN = cfg.bewertungLink || `https://www.google.com/maps/search/?api=1&query=${enc(`${B.name}, ${B.strasse}, ${B.plz} ${B.ort}`)}`;
+function vkarte() {
+  const [vor, ...nach] = String(B.inhaber || '').split(/\s+/);
+  const z = (x) => String(x).replace(/[,;]/g, '\\$&');
+  return ['BEGIN:VCARD', 'VERSION:3.0', `N:${z(nach.join(' '))};${z(vor)};;;`, `FN:${z(B.inhaber)}`, `ORG:${z(B.name)}`, 'TITLE:Inhaber',
+    `TEL;TYPE=WORK,VOICE:${B.telefonLink}`, `TEL;TYPE=CELL:+${B.whatsappLink}`, `EMAIL;TYPE=WORK:${B.email}`,
+    `ADR;TYPE=WORK:;;${z(strasseLang)};${z(B.ort)};;${B.plz};Deutschland`, ...(DOMAIN ? [`URL:${DOMAIN}/`] : []),
+    `NOTE:Gebrauchtwagen · Garantie · DEKRA-Siegel · Kfz-Gutachten · Kennzeichen · TÜV und AU`, 'END:VCARD', ''].join('\r\n');
+}
+function kartenseite() {
+  const basis = '../';
+  const stern = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L10 14.9l-5.4 2.9 1.2-5.9L1.4 7.8l6-.7z"/></svg>';
+  const i = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const zeile = (href, icon, t, u, extra = '') => `<a class="k-z" href="${href}"${extra}><span class="k-z__i">${icon}</span><span><b>${t}</b><small>${u}</small></span>${i('M9 5l7 7-7 7')}</a>`;
+  return `<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Danke · ${esc(B.name)}</title>
+<meta name="description" content="Danke für Ihren Besuch bei ${esc(B.name)}. Bewertung, Kontakt und Service auf einen Blick.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="icon" href="${basis}assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${basis}assets/apple-touch-icon.png">
+<link rel="preload" href="${basis}assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(${basis}assets/fonts/hanken-grotesk.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-display:swap;src:url(${basis}assets/fonts/instrument-serif-italic.woff2) format("woff2")}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;background:#0A0A0B;color:#F2F1EC;font:17px/1.5 "Hanken Grotesk",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.glow{position:fixed;inset:-20% -40% auto;height:70svh;background:radial-gradient(closest-side,rgba(200,164,107,.20),rgba(200,164,107,0));filter:blur(10px);pointer-events:none;animation:atem 14s ease-in-out infinite alternate}
+@keyframes atem{to{transform:translate3d(8%,6%,0) scale(1.08);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none}}
+main{position:relative;max-width:460px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 22px max(28px,env(safe-area-inset-bottom))}
+.logo{display:block;width:160px;height:auto;margin:10px auto 44px}
+h1{margin:0;font:400 italic clamp(52px,16vw,72px)/.95 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;text-align:center}
+h1 span{display:block;font-size:.5em;color:#C8A46B;letter-spacing:0;margin-bottom:8px}
+.lead{margin:18px auto 30px;max-width:32ch;text-align:center;color:#A3A5AA}
+.bew{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 20px 20px;border:1px solid rgba(200,164,107,.32);background:linear-gradient(180deg,rgba(200,164,107,.10),rgba(200,164,107,.02));border-radius:20px;text-decoration:none;color:inherit;text-align:center;transition:transform .2s}
+.bew:active{transform:scale(.98)}
+.sterne{display:flex;gap:6px}.sterne svg{width:26px;height:26px;fill:#C8A46B}
+.bew b{font-size:19px;font-weight:600}
+.bew small{color:#A3A5AA;font-size:14px}
+.bew .knopf{margin-top:6px;width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;background:#C8A46B;color:#0A0A0B;font-weight:600;border-radius:14px}
+.liste{margin:22px 0 0;display:grid;gap:10px}
+.k-z{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #2A2B2F;background:#131315;border-radius:16px;text-decoration:none;color:inherit}
+.k-z:active{background:#18181b}
+.k-z__i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(200,164,107,.12)}
+.k-z svg{width:22px;height:22px;fill:none;stroke:#C8A46B;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.k-z>svg{margin-left:auto;width:18px;height:18px;stroke:#5c5e63}
+.k-z b{display:block;font-weight:600;font-size:16px}.k-z small{display:block;color:#A3A5AA;font-size:14px;line-height:1.35}
+.service{margin:26px 0 0;padding:18px;border-radius:16px;background:#131315;border:1px solid #2A2B2F;font-size:15px;color:#A3A5AA}
+.service b{color:#F2F1EC;font-weight:600}
+footer{margin:34px 0 0;text-align:center;font-size:13px;color:#7d7f84;line-height:1.6}
+footer a{color:#7d7f84}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<main>
+<img class="logo" src="${basis}assets/logo/kmc-logo.svg" alt="${esc(B.name)}" width="946" height="268">
+<h1><span>Danke &amp;</span>gute Fahrt.</h1>
+<p class="lead">Schön, dass Sie bei uns waren. Hier finden Sie alles, was Sie nach dem Kauf brauchen.</p>
+<a class="bew" href="${esc(BEWERTEN)}" rel="noopener">
+<span class="sterne">${stern.repeat(5)}</span>
+<b>Wie war es bei uns?</b>
+<small>Ihre Google-Bewertung dauert eine Minute und hilft uns sehr.</small>
+<span class="knopf">Jetzt auf Google bewerten</span>
+</a>
+<div class="liste">
+${zeile(`${basis}kmc-motors.vcf`, i('M16 21v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 19.5V21M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6'), 'Kontakt speichern', `${esc(B.inhaber)} direkt im Handy`, ' download')}
+${zeile(waText('ich habe gerade bei Ihnen gekauft und hätte eine Frage: '), i('M20 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20l1.2-4.5A8.4 8.4 0 1 1 20 11.5z'), 'WhatsApp schreiben', 'Fragen zum Auto, Termine, Service')}
+${zeile(`tel:${B.telefonLink}`, i('M21 16.5v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.5 5.2 2 2 0 0 1 4.5 3h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.4 10.9a16 16 0 0 0 4.7 4.7l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z'), 'Anrufen', esc(B.telefon))}
+${zeile(`${basis}bestand/`, i('M5 16l1.6-5.2A2 2 0 0 1 8.5 9.4h7a2 2 0 0 1 1.9 1.4L19 16M4 16h16v3H4zM7 19v1.5M17 19v1.5'), 'Unser Bestand', 'Für Familie und Freunde')}
+</div>
+<p class="service"><b>Auch nach dem Kauf für Sie da:</b> TÜV und AU, Kfz-Gutachten nach Unfall, Kurzzeit- und Exportkennzeichen. Einfach per WhatsApp einen Termin anfragen.</p>
+<footer>${esc(B.name)} · ${esc(strasseLang)}, ${esc(B.plz)} ${esc(B.ort)}<br>${oeffnung.map((o) => `${o.label} ${o.zeit}`).join(' · ')}<br><a href="${basis}impressum.html">Impressum</a> · <a href="${basis}datenschutz.html">Datenschutz</a></footer>
+</main>
+</body>
+</html>
+`;
+}
+
 // Wissen für den Assistenten: nur, was auch auf der Seite steht
 function wissen() {
   const sortiert = [...autos.filter((a) => a.img || a.media?.poster), ...autos.filter((a) => !(a.img || a.media?.poster))];
@@ -513,6 +599,8 @@ const schreib = (p, s) => { const z = path.join(aus, p); fs.mkdirSync(path.dirna
 schreib('index.html', startseite());
 schreib('bestand/index.html', bestandseite());
 schreib('assets/studio/wissen.json', JSON.stringify(wissen()));
+schreib('k/index.html', kartenseite());
+schreib('kmc-motors.vcf', vkarte());
 for (const a of autos) schreib(`fahrzeug/${slug(a.id)}/index.html`, fahrzeugseite(a));
 const HEUTE = new Date().toISOString().slice(0, 10);
 if (DOMAIN) schreib('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'bestand/', ...autos.map((a) => `fahrzeug/${slug(a.id)}/`), 'impressum.html', 'datenschutz.html'].map((u) => `<url><loc>${DOMAIN}/${u}</loc><lastmod>${HEUTE}</lastmod></url>`).join('\n')}\n</urlset>\n`);

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>KMC Motors · NFC-Karte (Druckvorlage)</title>
+<!-- Scheckkarte 85,6 × 54 mm + 3 mm Beschnitt rundum = 91,6 × 60 mm. Sicherheitsabstand 3 mm innerhalb des Endformats. -->
+<style>
+@font-face{font-family:"Hanken Grotesk";font-weight:100 900;src:url(../../assets/fonts/hanken-grotesk.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;src:url(../../assets/fonts/instrument-serif-italic.woff2) format("woff2")}
+@page{size:91.6mm 60mm;margin:0}
+*{box-sizing:border-box;margin:0}
+html,body{background:#0E0E10}
+body{font-family:"Hanken Grotesk",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.seite{position:relative;width:91.6mm;height:60mm;overflow:hidden;background:#0E0E10;color:#F2F0EB;page-break-after:always;break-after:page}
+.seite::before{content:"";position:absolute;inset:0;background:radial-gradient(60mm 34mm at 50% 38%,rgba(200,150,100,.20),rgba(200,150,100,0) 70%)}
+.inhalt{position:absolute;inset:6mm}/* 3 mm Beschnitt + 3 mm Sicherheit */
+/* Vorderseite */
+.vorne .logo{position:absolute;left:50%;top:44%;width:52mm;transform:translate(-50%,-50%)}
+.vorne .claim{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:5.6pt;letter-spacing:.32em;text-transform:uppercase;color:rgba(242,240,235,.55)}
+.vorne .linie{position:absolute;left:50%;bottom:4.2mm;width:10mm;height:.25mm;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#c08a5c,transparent)}
+/* Rückseite */
+.hinten .nfc{width:7mm;height:7mm;fill:none;stroke:#c08a5c;stroke-width:1.6;stroke-linecap:round}
+.hinten h2{margin-top:2.2mm;font:italic 400 17pt/0.95 "Instrument Serif",serif;letter-spacing:-.01em}
+.hinten .unter{margin-top:1.8mm;font-size:6.3pt;line-height:1.4;color:rgba(242,240,235,.68);max-width:46mm}
+.hinten .qr{position:absolute;right:0;top:0;width:20mm;text-align:center}
+.hinten .qr div{background:#F2F0EB;border-radius:2mm;padding:1.8mm}
+.hinten .qr img{display:block;width:100%}
+.hinten .qr small{display:block;margin-top:1.2mm;font-size:5pt;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,240,235,.55)}
+.hinten .fuss{position:absolute;left:0;right:0;bottom:0;padding-top:2mm;border-top:.2mm solid rgba(192,138,92,.38);display:flex;justify-content:space-between;font-size:5.6pt;color:rgba(242,240,235,.72)}
+.hinten .fuss b{color:#F2F0EB;font-weight:600}
+</style>
+</head>
+<body>
+<section class="seite vorne">
+<div class="inhalt">
+<img class="logo" src="../../assets/logo/kmc-logo.svg" alt="KMC Motors">
+<p class="claim">Autohaus · Köln</p>
+</div>
+</section>
+<section class="seite hinten">
+<div class="inhalt">
+<svg class="nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8.5a5 5 0 0 1 0 7M10 6a8.5 8.5 0 0 1 0 12M13.5 3.5a12 12 0 0 1 0 17"/></svg>
+<h2>Handy dranhalten.</h2>
+<p class="unter">Bewertung, Kontakt und Service mit einem Tippen. Auch nach dem Kauf für Sie da.</p>
+<div class="qr"><div><img src="qr-k.svg" alt=""></div><small>oder scannen</small></div>
+<div class="fuss"><b>kmcmotors.de</b><span>0221 2927347513</span><span>Escherstraße 129 · Köln</span></div>
+</div>
+</section>
+</body>
+</html>

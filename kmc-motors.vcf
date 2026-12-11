@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Kömürcü;Kaan;;;
+FN:Kaan Kömürcü
+ORG:Autohaus KMC Motors Köln
+TITLE:Inhaber
+TEL;TYPE=WORK,VOICE:+492212927347513
+TEL;TYPE=CELL:+4915121181898
+EMAIL;TYPE=WORK:kmcmotors@t-online.de
+ADR;TYPE=WORK:;;Escherstraße 129;Köln;;50739;Deutschland
+URL:https://lmcu-code.github.io/
+NOTE:Gebrauchtwagen · Garantie · DEKRA-Siegel · Kfz-Gutachten · Kennzeichen · TÜV und AU
+END:VCARD
