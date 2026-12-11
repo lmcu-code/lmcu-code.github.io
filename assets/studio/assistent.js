@@ -11,6 +11,7 @@
   const form = fenster.querySelector('[data-ki-form]');
   const feld = form.elements.frage;
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NAME = 'Deniz';
   let W = null; // Wissen
   let ladeW = null;
   let letzteAutos = []; // für „der erste“, „Probefahrt“ usw.
@@ -69,7 +70,7 @@
     verlauf.append(b); nachUnten();
   }
   function tippt() {
-    const t = el('div', 'ki-msg ki-msg--tippt'); t.setAttribute('aria-label', 'Assistent schreibt');
+    const t = el('div', 'ki-msg ki-msg--tippt'); t.setAttribute('aria-label', `${NAME} schreibt`);
     t.append(el('i'), el('i'), el('i')); verlauf.append(t); nachUnten(); return t;
   }
   function autoKarten(liste) {
@@ -198,9 +199,18 @@
     }
 
     if (hat(n, ' hallo', ' hi ', ' hey', 'moin', 'servus', 'guten tag', 'guten morgen', 'guten abend', 'merhaba', 'selam', 'hello') && n.trim().split(' ').length <= 4 && !istSuche(n, f))
-      return ['Hallo! Ich helfe Ihnen gern bei Fragen zu unseren Autos, Öffnungszeiten und Leistungen.', { chips: ['Welche SUVs habt ihr?', 'Autos unter 15.000 €', 'Habt ihr heute offen?'] }];
+      return [`Hallo! Hier ist ${NAME}. Womit kann ich helfen?`, { chips: ['Welche SUVs habt ihr?', ...STARTCHIPS()] }];
     if (hat(n, 'danke', 'dankeschoen', 'super', 'top', 'perfekt', 'tesekkur', 'thanks') && n.trim().split(' ').length <= 4)
       return ['Gern! Wenn Sie ein Auto ansehen möchten, schreiben Sie uns einfach kurz.', kontaktLinks('Hallo KMC Motors, ich habe eine Frage: ')];
+
+    // Support-Anliegen
+    if (hat(n, 'rueckruf', 'zurueckruf', 'anrufen lassen', 'mich anrufen', 'mich bitte anrufen') || (hat(n, ' ruf', 'rufen') && hat(n, 'zurueck', 'mich an', ' mich '))) return formularStart('rueckruf', kunde.tel ? { tel: kunde.tel } : {});
+    if (hat(n, 'problem mit meinem', 'problem mit dem auto', 'reklamation', 'reklamieren', 'kaputt', 'defekt', 'mangel', 'maengel', 'warnleuchte', 'leuchtet', 'garantiefall', 'geht nicht mehr', 'springt nicht', 'macht geraeusche', 'geraeusch', 'bei euch gekauft', 'bei ihnen gekauft')) return formularStart('problem');
+    const sa = frage.match(/suchauftrag f(?:ü|ue)r (.+)/i); if (sa) return formularStart('suche', { was: sa[1].trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase()) });
+    if (hat(n, 'suchauftrag', 'benachrichtig', 'bescheid geben', 'melden wenn', 'meldet euch wenn')) return formularStart('suche');
+    if (/^\s*noch eine frage\s*$/.test(n)) return ['Gern, fragen Sie einfach.', { chips: STARTCHIPS() }];
+    if (hat(n, 'was kannst du', 'wer bist du', 'wie heisst du', 'hilfe', 'support', 'was machst du'))
+      return [`Ich bin ${NAME}, der digitale Assistent von ${W.betrieb.name}. Ich kann:`, { liste: ['Autos im Bestand finden und vergleichen', 'Probefahrt oder Besichtigung vorbereiten', 'Ihr Auto für Ankauf oder Inzahlungnahme aufnehmen', 'Probleme nach dem Kauf aufnehmen', 'Einen Rückruf von Herrn Kömürcü anfragen', 'Öffnungszeiten, Anfahrt, Garantie, DEKRA, Kennzeichen erklären'] }, 'Alles, was eine Entscheidung braucht, gebe ich fertig sortiert an Herrn Kömürcü weiter.', { chips: STARTCHIPS() }];
 
     // Probefahrt / Termin
     if (hat(n, 'probefahrt', 'probe fahren', 'probefahren', 'besichtig', 'anschauen', 'ansehen', 'termin', 'vorbeikommen', 'reservier')) {
@@ -244,9 +254,8 @@
 
     // Was ich nicht sicher weiß: ehrlich weitergeben
     if (hat(n, 'finanzier', 'raten', 'kredit', 'leasing', 'monatlich', 'ratenkauf'))
-      return ['Zu Finanzierung und Raten kann ich Ihnen hier nichts Verbindliches sagen. Fragen Sie das Team direkt, dann bekommen Sie eine echte Auskunft.', kontaktLinks(`Hallo KMC Motors, ich habe eine Frage zur Finanzierung${letzteAutos[0] ? ` für den ${letzteAutos[0].model}` : ''}.`)];
-    if (hat(n, 'inzahlung', 'in zahlung', 'eintausch', 'ankauf', 'mein auto verkaufen', 'auto verkaufen', 'kauft ihr', 'kaufen sie auch'))
-      return ['Ob und zu welchem Preis wir Ihr Auto nehmen, klärt das Team am besten direkt mit Ihnen, am schnellsten mit ein paar Fotos per WhatsApp.', kontaktLinks('Hallo KMC Motors, ich würde mein Auto gern verkaufen bzw. in Zahlung geben 🚗\n\n🚗 Marke/Modell: \n📅 Baujahr: \n🛣️ Kilometer: \n\nFotos schicke ich gleich mit 📸')];
+      return ['Zu Finanzierung und Raten kann ich Ihnen nichts Verbindliches sagen, das klärt Herr Kömürcü persönlich. Am schnellsten per Rückruf:', { chips: ['Rückruf'] }, kontaktLinks(`Hallo KMC Motors, ich habe eine Frage zur Finanzierung${letzteAutos[0] ? ` für den ${letzteAutos[0].model}` : ''}.`)];
+    if (hat(n, 'inzahlung', 'in zahlung', 'eintausch', 'ankauf', 'mein auto verkaufen', 'auto verkaufen', 'kauft ihr', 'kaufen sie auch', 'auto anbieten')) return formularStart('ankauf');
     if (hat(n, 'verhandel', 'rabatt', 'nachlass', 'letzter preis', 'preis runter', 'festpreis'))
       return ['Über den Preis spricht das Team gern persönlich mit Ihnen.', kontaktLinks(`Hallo KMC Motors, ich interessiere mich für ${letzteAutos[0] ? `den ${letzteAutos[0].model}` : 'eines Ihrer Autos'}.`)];
 
@@ -254,7 +263,7 @@
     if (f.fehltMarke) {
       const m = NAMEN[f.fehltMarke] || f.fehltMarke[0].toUpperCase() + f.fehltMarke.slice(1);
       return [`Einen ${m} haben wir gerade nicht im Bestand. Der Bestand wechselt aber oft, wir melden uns gern, wenn einer reinkommt.`,
-        { links: [{ t: 'Suchauftrag per WhatsApp', href: wa(`Hallo KMC Motors, ich suche gerade einen ${m} 🔎\n\nMelden Sie sich gern, wenn einer reinkommt 🙏`), haupt: true }, { t: 'Ganzen Bestand ansehen', href: `${basis}bestand/` }] }];
+        { chips: [`Suchauftrag für ${m}`] }, { links: [{ t: 'Ganzen Bestand ansehen', href: `${basis}bestand/` }] }];
     }
 
     // Bestand
@@ -266,7 +275,7 @@
         return [`Dazu habe ich gerade nichts im Bestand${was ? ` (${was})` : ''}. Oft kommt in wenigen Tagen etwas Passendes rein.`,
           ohnePreis.length ? `Am nächsten dran ist der ${ohnePreis[0].model} für ${ohnePreis[0].preisText}.` : null,
           ohnePreis.length ? { autos: [ohnePreis[0]] } : null,
-          { links: [{ t: 'Suchauftrag per WhatsApp', href: wa(`Hallo KMC Motors, ich suche gerade ein Auto 🔎\n\n🚗 ${was || frage}\n\nMelden Sie sich gern, wenn etwas Passendes reinkommt 🙏`), haupt: true }, { t: 'Ganzen Bestand ansehen', href: `${basis}bestand/` }] }];
+          { chips: ['Suchauftrag aufgeben'] }, { links: [{ t: 'Ganzen Bestand ansehen', href: `${basis}bestand/` }] }];
       }
       letzteAutos = liste.slice(0, 3);
       const kopf = was ? `${liste.length === 1 ? 'Passend dazu habe ich ein Auto' : `Passend dazu habe ich ${liste.length} Autos`} (${was}):` : `Wir haben gerade ${liste.length} Autos im Bestand. Eine Auswahl:`;
@@ -392,13 +401,15 @@
       if (z === 'spaet') return [`So spät geht es leider nicht: Wir schließen um ${uhr(zz.b)}, der letzte Termin ist um ${zwei(+zz.b.split(':')[0] - 1)}:${zz.b.split(':')[1]} Uhr. Möglich ist zum Beispiel:`, { chips: slots(T.tag) }];
       if (z === 'vorbei') return ['Die Uhrzeit ist heute leider schon vorbei. Wie wäre es mit:', { chips: slots(T.tag) }];
       if (!z) return ['Welche Uhrzeit passt Ihnen?', { chips: slots(T.tag) }];
-      T.zeit = z; T.schritt = 'name';
+      T.zeit = z;
+      if (kunde.name) { T.name = kunde.name; T.schritt = 'tausch'; return [`${T.tag.text} um ${z} Uhr, notiert. Möchten Sie ein Auto in Zahlung geben?`, { chips: ['Nein', 'Ja'] }]; }
+      T.schritt = 'name';
       return [`${T.tag.text} um ${z} Uhr, notiert. Wie ist Ihr Name?`];
     }
     if (T.schritt === 'name') {
       const name = eingabe.replace(/^(ich bin|ich heisse|ich heiße|mein name ist|name:?)\s+/i, '').trim().slice(0, 60);
       if (name.length < 2 || /\d/.test(name) || !/\p{L}{2}/u.test(name)) return ['Das sieht nicht nach einem Namen aus. Wie darf Herr Kömürcü Sie ansprechen?'];
-      T.name = name.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase()); T.schritt = 'tausch';
+      T.name = name.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase()); kunde.name = T.name; T.schritt = 'tausch';
       return [`Danke, ${T.name}! Letzte Frage: Möchten Sie ein Auto in Zahlung geben?`, { chips: ['Nein', 'Ja'] }];
     }
     if (T.schritt === 'tausch') {
@@ -431,6 +442,102 @@
       { links: [{ t: 'Termin per WhatsApp senden', href: wa(nachricht), haupt: true }] }, { chips: ['Etwas ändern'] }];
   }
 
+
+  /* ---------- Support-Abläufe: Deniz fragt alles Nötige ab und gibt es sortiert an Herrn Kömürcü ---------- */
+  const kunde = {}; // Name/Nummer werden für weitere Anliegen im selben Gespräch gemerkt
+  let formular = null; // { typ, i, d }
+  const pruefName = (x) => { const v = x.replace(/^(ich bin|ich heisse|ich heiße|mein name ist|name:?)\s+/i, '').trim().slice(0, 60); return v.length >= 2 && !/\d/.test(v) && /\p{L}{2}/u.test(v) && v.split(/\s+/).length <= 4 && !/\b(ich|will|möchte|moechte|auto|bitte|habt|kann|was|wie|wo|wann)\b/i.test(v) ? v.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase()) : null; };
+  const pruefTel = (x) => { const z = x.replace(/[^\d+]/g, ''); return z.replace(/\D/g, '').length >= 6 && z.replace(/\D/g, '').length <= 16 ? x.trim().slice(0, 30) : null; };
+  const frei = (min = 2) => (x) => (x.trim().length >= min ? x.trim().slice(0, 200) : null);
+  const FORMULARE = {
+    rueckruf: {
+      start: 'Gern, Herr Kömürcü ruft Sie zurück. Drei kurze Fragen, dann ist alles bei ihm.',
+      schritte: [
+        { k: 'thema', f: 'Worum geht es?', chips: ['Autokauf', 'Probefahrt', 'Auto verkaufen', 'Gutachten oder Kennzeichen', 'Etwas anderes'], p: frei() },
+        { k: 'name', f: 'Wie ist Ihr Name?', p: pruefName, merken: true, nein: 'Das sieht nicht nach einem Namen aus. Wie darf Herr Kömürcü Sie ansprechen?' },
+        { k: 'tel', f: 'Unter welcher Nummer erreicht er Sie?', p: pruefTel, merken: true, nein: 'Die Nummer sieht unvollständig aus. Bitte noch einmal, z. B. „0176 12345678“.' },
+        { k: 'wann', f: 'Wann passt ein Anruf am besten?', chips: ['Vormittags', 'Mittags', 'Nachmittags', 'Egal'], p: frei() },
+      ],
+      kopf: 'ich hätte gern einen Rückruf 📞',
+      zeilen: (d) => [`💬 Thema: ${d.thema}`, `📞 Nummer: ${d.tel}`, `🕐 Am besten: ${d.wann}`],
+      fertig: 'Tippen Sie auf „Per WhatsApp senden“, dann meldet sich Herr Kömürcü bei Ihnen.',
+    },
+    problem: {
+      start: 'Das tut mir leid. Ich nehme das kurz auf und gebe es direkt an Herrn Kömürcü weiter. Wenn eine rote Warnleuchte brennt oder Bremsen oder Lenkung sich komisch anfühlen: bitte erst einmal nicht weiterfahren.',
+      schritte: [
+        { k: 'auto', f: 'Um welches Auto geht es, und wann haben Sie es bei uns gekauft?', hinweis: 'z. B. „Hyundai i30, gekauft im Oktober“', p: frei(3) },
+        { k: 'was', f: 'Was ist passiert? Beschreiben Sie es ruhig in eigenen Worten.', p: frei(5), nein: 'Erzählen Sie mir bitte ein bisschen mehr, was genau los ist.' },
+        { k: 'seit', f: 'Seit wann ist das so?', chips: ['Seit heute', 'Seit ein paar Tagen', 'Schon länger'], p: frei() },
+        { k: 'fahrbereit', f: 'Ist das Auto noch fahrbereit?', chips: ['Ja', 'Nein', 'Bin unsicher'], p: frei(1) },
+        { k: 'name', f: 'Wie ist Ihr Name?', p: pruefName, merken: true, nein: 'Das sieht nicht nach einem Namen aus. Wie ist Ihr Name?' },
+      ],
+      kopf: 'ich habe ein Problem mit meinem Auto, das ich bei Ihnen gekauft habe 🔧',
+      zeilen: (d) => [`🚗 Auto: ${d.auto}`, `⚠️ Problem: ${d.was}`, `🕐 Seit: ${d.seit}`, `🛣️ Fahrbereit: ${d.fahrbereit}`, '', 'Fotos oder ein kurzes Video schicke ich gleich mit 📸'],
+      fertig: 'Tippen Sie auf „Per WhatsApp senden“ und hängen Sie, wenn möglich, ein Foto oder Video an. Herr Kömürcü meldet sich dann mit dem nächsten Schritt.',
+    },
+    ankauf: {
+      start: 'Gern! Erzählen Sie mir kurz etwas über Ihr Auto, dann kann Herr Kömürcü es einschätzen.',
+      schritte: [
+        { k: 'auto', f: 'Welche Marke und welches Modell?', hinweis: 'z. B. „VW Golf 7 1.4 TSI“', p: frei(2) },
+        { k: 'jahr', f: 'Aus welchem Jahr ist es?', p: (x) => { const m = x.match(/(19[89]\d|20[0-3]\d)/); return m ? m[1] : null; }, nein: 'Bitte das Baujahr als Zahl, z. B. „2016“.' },
+        { k: 'km', f: 'Wie viele Kilometer hat es ungefähr?', p: (x) => { const m = x.replace(/\./g, '').match(/(\d+)\s*(k|tsd|tausend)?/i); if (!m) return null; let n = +m[1]; if (m[2] || n < 1000) n *= 1000; return n.toLocaleString('de-DE') + ' km'; }, nein: 'Bitte ungefähr die Kilometer, z. B. „120.000“.' },
+        { k: 'zustand', f: 'Wie ist der Zustand?', chips: ['Sehr gut', 'Normale Gebrauchsspuren', 'Unfallschaden', 'Defekt'], p: frei() },
+        { k: 'zweck', f: 'Möchten Sie es verkaufen oder beim Kauf eines Autos von uns in Zahlung geben?', chips: ['Verkaufen', 'In Zahlung geben', 'Noch offen'], p: frei() },
+        { k: 'name', f: 'Wie ist Ihr Name?', p: pruefName, merken: true, nein: 'Das sieht nicht nach einem Namen aus. Wie ist Ihr Name?' },
+      ],
+      kopf: 'ich möchte Ihnen mein Auto anbieten 🚗',
+      zeilen: (d) => [`🚗 Auto: ${d.auto}`, `📅 Baujahr: ${d.jahr}`, `🛣️ Kilometer: ${d.km}`, `✨ Zustand: ${d.zustand}`, `🔁 ${d.zweck}`, '', 'Fotos schicke ich gleich mit 📸'],
+      fertig: 'Tippen Sie auf „Per WhatsApp senden“ und schicken Sie am besten 4–5 Fotos mit (vorne, hinten, Seite, Innenraum, Tacho). Ob und zu welchem Preis, sagt Ihnen Herr Kömürcü dann persönlich.',
+    },
+    suche: {
+      start: 'Gern legen wir einen Suchauftrag an. Der Bestand wechselt oft, Herr Kömürcü meldet sich, sobald etwas Passendes reinkommt.',
+      schritte: [
+        { k: 'was', f: 'Was suchen Sie? Marke, Modell oder einfach die Art von Auto.', chips: ['SUV', 'Kombi', 'Kleinwagen', 'Transporter'], p: frei(2) },
+        { k: 'budget', f: 'Bis zu welchem Preis?', chips: ['10.000 €', '15.000 €', '20.000 €', '30.000 €', '40.000 €+'], p: (x) => { const m = x.replace(/\./g, '').match(/(\d+)\s*(k|tsd|tausend)?/i); if (!m) return x.trim().length > 1 ? x.trim().slice(0, 40) : null; let n = +m[1]; if (m[2] || n < 1000) n *= 1000; return n.toLocaleString('de-DE') + ' €' + (/\+/.test(x) ? ' und mehr' : ''); } },
+        { k: 'getriebe', f: 'Automatik oder Schaltung?', chips: ['Automatik', 'Schaltung', 'Egal'], p: frei() },
+        { k: 'name', f: 'Wie ist Ihr Name?', p: pruefName, merken: true, nein: 'Das sieht nicht nach einem Namen aus. Wie ist Ihr Name?' },
+      ],
+      kopf: 'ich suche gerade ein Auto 🔎',
+      zeilen: (d) => [`🚗 Gesucht: ${d.was}`, `💶 Budget bis: ${d.budget}`, `⚙️ Getriebe: ${d.getriebe}`, '', 'Melden Sie sich gern, wenn etwas Passendes reinkommt 🙏'],
+      fertig: 'Tippen Sie auf „Per WhatsApp senden“, dann steht Ihr Suchauftrag bei Herrn Kömürcü.',
+    },
+  };
+  function frageZu(sch) { return [sch.f, sch.chips ? { chips: sch.chips } : null, sch.hinweis || null]; }
+  function naechste(F) {
+    // gemerkte Angaben (Name, Nummer) überspringen, aber im Formular übernehmen
+    while (F.i < FORMULARE[F.typ].schritte.length) { const sch = FORMULARE[F.typ].schritte[F.i]; if (sch.merken && kunde[sch.k]) { F.d[sch.k] = kunde[sch.k]; F.i++; } else break; }
+    if (F.i >= FORMULARE[F.typ].schritte.length) return formularFertig();
+    return frageZu(FORMULARE[F.typ].schritte[F.i]);
+  }
+  function formularStart(typ, vorgabe = {}) {
+    formular = { typ, i: 0, d: { ...vorgabe } };
+    while (formular.i < FORMULARE[typ].schritte.length && formular.d[FORMULARE[typ].schritte[formular.i].k]) formular.i++;
+    return [FORMULARE[typ].start, ...naechste(formular)];
+  }
+  function formularSchritt(eingabe) {
+    const n = norm(eingabe);
+    if (hat(n, 'abbrechen', 'abbruch', 'stopp', ' stop ', 'doch nicht', 'vergiss')) { formular = null; return ['Kein Problem, ich habe abgebrochen. Womit kann ich sonst helfen?', { chips: STARTCHIPS() }]; }
+    const F = formular, sch = FORMULARE[F.typ].schritte[F.i];
+    const wert = sch.p(eingabe);
+    if (!wert) {
+      // Ganz andere Frage mitten im Fragebogen? Dann beantworten statt festhängen.
+      const anders = antworte(eingabe);
+      if (anders) { formular = null; return [...anders, 'Den Fragebogen habe ich dafür beendet, Sie können ihn jederzeit neu starten.']; }
+      return [sch.nein || 'Das habe ich nicht ganz verstanden.', { chips: [...(sch.chips || []), 'Abbrechen'] }, sch.hinweis || null];
+    }
+    F.d[sch.k] = wert; if (sch.merken) kunde[sch.k] = wert;
+    F.i++;
+    return naechste(F);
+  }
+  function formularFertig() {
+    const F = formular, def = FORMULARE[F.typ]; formular = null;
+    const zeilen = def.zeilen(F.d);
+    const nachricht = [`Hallo KMC Motors, ${def.kopf}`, '', ...zeilen, '', 'Viele Grüße', F.d.name || ''].join('\n').trim();
+    return ['Danke, ich habe alles:', { liste: zeilen.filter((z) => z && !/schicke ich|Melden Sie sich/.test(z)).map((z) => z.replace(/^\S+\s/, '')) }, def.fertig,
+      { links: [{ t: 'Per WhatsApp senden', href: wa(nachricht), haupt: true }] }, { chips: ['Noch eine Frage'] }];
+  }
+  const STARTCHIPS = () => ['Probefahrt vereinbaren', 'Auto verkaufen', 'Problem mit meinem Auto', 'Rückruf'];
+
   async function frageStellen(frage) {
     frage = String(frage || '').trim().slice(0, 300);
     if (!frage) return;
@@ -442,7 +549,8 @@
     let teile = null;
     try {
       await holeWissen();
-      if (termin) teile = terminSchritt(frage);
+      if (formular) teile = formularSchritt(frage);
+      else if (termin) teile = terminSchritt(frage);
       else if (/^\s*etwas aendern\s*$/.test(norm(frage)) && letzteAutos[0]) teile = terminStart(letzteAutos[0], 'Probefahrt');
       const lokal = teile ? null : antworte(frage);
       // Klare Fälle (Bestand, Zeiten, Kontakt …) beantwortet die lokale Logik, freie Fragen das Modell, falls angeschlossen
@@ -450,9 +558,9 @@
       if (!teile) teile = lokal;
     } catch (e) { console.warn(e); teile = null; }
     if (!teile) teile = [
-      'Das kann ich Ihnen nicht sicher beantworten. Am besten fragen Sie das Team direkt, die Antwort kommt meist am selben Tag.',
+      'Das kann ich Ihnen nicht sicher beantworten, und raten möchte ich nicht. Herr Kömürcü klärt das gern persönlich: Schreiben Sie ihm direkt, oder ich nehme einen Rückruf auf.',
       W ? kontaktLinks(`Hallo KMC Motors, ich habe eine Frage 🙂\n\n${frage}`) : null,
-      { chips: ['Welche Autos habt ihr?', 'Öffnungszeiten', 'Wo seid ihr?'] }];
+      { chips: ['Rückruf', 'Welche Autos habt ihr?', 'Öffnungszeiten'] }];
     gespraech.push({ rolle: 'kunde', text: frage });
     const warte = Math.max(0, (ruhig ? 0 : 420) - (performance.now() - start));
     setTimeout(() => {
@@ -464,9 +572,9 @@
   function begruessen() {
     holeWissen().then(() => {
       const top = W.autos.find((a) => a.hero) || W.autos[0];
-      bot([`Hallo! Ich bin der Assistent von ${W.betrieb.name}. Fragen Sie mich nach Autos, Preisen, Öffnungszeiten oder Probefahrten.`,
+      bot([`Hallo, ich bin ${NAME}, der digitale Assistent von ${W.betrieb.name} 👋 Ich helfe bei Autos und Preisen, Probefahrten, beim Verkauf Ihres Autos und bei allem rund um Ihren Kauf. Was ich nicht selbst lösen kann, gebe ich fertig sortiert an Herrn Kömürcü weiter.`,
         jetztStatus(),
-        { chips: ['Welche SUVs habt ihr?', 'Autos unter 15.000 €', top ? `Was kostet der ${top.model.replace(top.make + ' ', '')}?` : 'Was habt ihr im Bestand?', 'Wo seid ihr?'] }]);
+        { chips: ['Welche SUVs habt ihr?', 'Probefahrt vereinbaren', 'Auto verkaufen', 'Problem mit meinem Auto', 'Rückruf'] }]);
     }).catch(() => bot(['Hallo! Gerade kann ich den Bestand nicht laden. Schreiben Sie uns gern direkt.', { links: [{ t: 'WhatsApp', href: document.querySelector('.dock a:last-child')?.href || '#' }] }]));
   }
 
