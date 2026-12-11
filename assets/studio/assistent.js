@@ -11,7 +11,7 @@
   const form = fenster.querySelector('[data-ki-form]');
   const feld = form.elements.frage;
   const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const NAME = 'Deniz';
+  const NAME = 'Ruby';
   let W = null; // Wissen
   let ladeW = null;
   let letzteAutos = []; // für „der erste“, „Probefahrt“ usw.
@@ -210,7 +210,7 @@
     if (hat(n, 'suchauftrag', 'benachrichtig', 'bescheid geben', 'melden wenn', 'meldet euch wenn')) return formularStart('suche');
     if (/^\s*noch eine frage\s*$/.test(n)) return ['Gern, fragen Sie einfach.', { chips: STARTCHIPS() }];
     if (hat(n, 'was kannst du', 'wer bist du', 'wie heisst du', 'hilfe', 'support', 'was machst du'))
-      return [`Ich bin ${NAME}, der digitale Assistent von ${W.betrieb.name}. Ich kann:`, { liste: ['Autos im Bestand finden und vergleichen', 'Probefahrt oder Besichtigung vorbereiten', 'Ihr Auto für Ankauf oder Inzahlungnahme aufnehmen', 'Probleme nach dem Kauf aufnehmen', 'Einen Rückruf von Herrn Kömürcü anfragen', 'Öffnungszeiten, Anfahrt, Garantie, DEKRA, Kennzeichen erklären'] }, 'Alles, was eine Entscheidung braucht, gebe ich fertig sortiert an Herrn Kömürcü weiter.', { chips: STARTCHIPS() }];
+      return [`Ich bin ${NAME}, die digitale Assistentin von ${W.betrieb.name}. Ich kann:`, { liste: ['Autos im Bestand finden und vergleichen', 'Probefahrt oder Besichtigung vorbereiten', 'Ihr Auto für Ankauf oder Inzahlungnahme aufnehmen', 'Probleme nach dem Kauf aufnehmen', 'Einen Rückruf von Herrn Kömürcü anfragen', 'Öffnungszeiten, Anfahrt, Garantie, DEKRA, Kennzeichen erklären'] }, 'Alles, was eine Entscheidung braucht, gebe ich fertig sortiert an Herrn Kömürcü weiter.', { chips: STARTCHIPS() }];
 
     // Probefahrt / Termin
     if (hat(n, 'probefahrt', 'probe fahren', 'probefahren', 'besichtig', 'anschauen', 'ansehen', 'termin', 'vorbeikommen', 'reservier')) {
@@ -443,7 +443,7 @@
   }
 
 
-  /* ---------- Support-Abläufe: Deniz fragt alles Nötige ab und gibt es sortiert an Herrn Kömürcü ---------- */
+  /* ---------- Support-Abläufe: Ruby fragt alles Nötige ab und gibt es sortiert an Herrn Kömürcü ---------- */
   const kunde = {}; // Name/Nummer werden für weitere Anliegen im selben Gespräch gemerkt
   let formular = null; // { typ, i, d }
   const pruefName = (x) => { const v = x.replace(/^(ich bin|ich heisse|ich heiße|mein name ist|name:?)\s+/i, '').trim().slice(0, 60); return v.length >= 2 && !/\d/.test(v) && /\p{L}{2}/u.test(v) && v.split(/\s+/).length <= 4 && !/\b(ich|will|möchte|moechte|auto|bitte|habt|kann|was|wie|wo|wann)\b/i.test(v) ? v.replace(/(^|\s)\p{Ll}/gu, (c) => c.toUpperCase()) : null; };
@@ -572,7 +572,7 @@
   function begruessen() {
     holeWissen().then(() => {
       const top = W.autos.find((a) => a.hero) || W.autos[0];
-      bot([`Hallo, ich bin ${NAME}, der digitale Assistent von ${W.betrieb.name} 👋 Ich helfe bei Autos und Preisen, Probefahrten, beim Verkauf Ihres Autos und bei allem rund um Ihren Kauf. Was ich nicht selbst lösen kann, gebe ich fertig sortiert an Herrn Kömürcü weiter.`,
+      bot([`Hallo, ich bin ${NAME}, die digitale Assistentin von ${W.betrieb.name} 👋 Ich helfe bei Autos und Preisen, Probefahrten, beim Verkauf Ihres Autos und bei allem rund um Ihren Kauf. Was ich nicht selbst lösen kann, gebe ich fertig sortiert an Herrn Kömürcü weiter.`,
         jetztStatus(),
         { chips: ['Welche SUVs habt ihr?', 'Probefahrt vereinbaren', 'Auto verkaufen', 'Problem mit meinem Auto', 'Rückruf'] }]);
     }).catch(() => bot(['Hallo! Gerade kann ich den Bestand nicht laden. Schreiben Sie uns gern direkt.', { links: [{ t: 'WhatsApp', href: document.querySelector('.dock a:last-child')?.href || '#' }] }]));
