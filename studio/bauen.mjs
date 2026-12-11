@@ -33,7 +33,12 @@ const ico = (d) => `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><pat
 const PFEIL = ico('M2 8h11M9 4l4 4-4 4');
 
 const DOMAIN = String(cfg.domain || '').replace(/\/$/, '');
-function rahmen({ basis, titel, beschreibung, body, robots = 'noindex, nofollow', pfad = '', kopfExtra = '', aktiv = '' }) {
+// Livegang-Schalter: seo.indexieren in konfiguration.json (tools/livegang.mjs setzt ihn zusammen mit der Domain)
+const LIVE = !!(cfg.seo && cfg.seo.indexieren) && !!DOMAIN;
+const ROBOTS = LIVE ? 'index, follow, max-image-preview:large' : 'noindex, nofollow';
+const absolut = (p) => (/^https?:/.test(p) ? p : `${DOMAIN}/${String(p).replace(/^\//, '')}`);
+const OG_BILD = cfg.seo?.bild || 'assets/og.png';
+function rahmen({ basis, titel, beschreibung, body, robots = ROBOTS, pfad = '', kopfExtra = '', aktiv = '', bild = OG_BILD }) {
   return `<!doctype html>
 <html lang="de">
 <head>
@@ -49,7 +54,9 @@ ${DOMAIN ? `<link rel="canonical" href="${DOMAIN}/${pfad}">` : ''}
 <meta property="og:title" content="${esc(titel)}">
 <meta property="og:description" content="${esc(beschreibung)}">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="de_DE">${kopfExtra}
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="${esc(B.name)}">
+${DOMAIN ? `<meta property="og:url" content="${DOMAIN}/${pfad}">\n<meta property="og:image" content="${esc(absolut(bild))}">\n<meta name="twitter:card" content="summary_large_image">` : ''}${kopfExtra}
 <link rel="icon" href="${basis}assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${basis}assets/apple-touch-icon.png">
 <link rel="preload" href="${basis}assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -314,14 +321,46 @@ function haendlerDaten() {
   return {
     '@context': 'https://schema.org',
     '@type': 'AutoDealer',
+    ...(DOMAIN ? { '@id': `${DOMAIN}/#haendler`, url: DOMAIN + '/', image: absolut(OG_BILD), logo: absolut('assets/apple-touch-icon.png') } : {}),
     name: B.name,
-    ...(DOMAIN ? { url: DOMAIN + '/' } : {}),
+    alternateName: B.kurz || undefined,
+    description: `Gebrauchtwagenhändler in Köln: Gebrauchtwagen mit Garantie bis 24 Monate, DEKRA-Siegel auf Wunsch, Kfz-Gutachten, Kurzzeit- und Exportkennzeichen, TÜV und AU.`,
+    areaServed: { '@type': 'City', name: 'Köln' },
+    priceRange: '€€',
     telephone: B.telefonLink,
     email: B.email,
     address: { '@type': 'PostalAddress', streetAddress: strasseLang, postalCode: B.plz, addressLocality: B.ort, addressCountry: B.land || 'DE' },
     openingHoursSpecification: cfg.betrieb.oeffnungszeiten.map((o) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: o.tage.map((t) => tage[t]), opens: o.von, closes: o.bis })),
     knowsLanguage: cfg.betrieb.sprachen || ['de'],
     sameAs: [B.mobilede].filter(Boolean),
+  };
+}
+
+function autoDaten(a) {
+  const b = BILDER[a.id];
+  const [m, y] = String(a.year || '').split('/');
+  const kw = +(String(a.power || '').match(/(\d+)\s*kW/) || [])[1] || 0;
+  const url = `${DOMAIN}/fahrzeug/${slug(a.id)}/`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Car',
+    name: a.model,
+    brand: { '@type': 'Brand', name: a.make },
+    model: a.model.replace(new RegExp(`^${a.make}\\s*`), ''),
+    url,
+    ...(b ? { image: `${DOMAIN}/assets/autos/${a.id}-${b.breiten.includes(1200) ? 1200 : b.breiten.at(-1)}.webp` } : a.img ? { image: a.img } : {}),
+    ...(y ? { dateVehicleFirstRegistered: `${y}-${m}`, vehicleModelDate: y } : {}),
+    ...(zahl(a.km) ? { mileageFromOdometer: { '@type': 'QuantitativeValue', value: zahl(a.km), unitCode: 'KMT' } } : {}),
+    ...(a.fuel ? { fuelType: a.fuel } : {}),
+    ...(a.gearbox ? { vehicleTransmission: a.gearbox } : {}),
+    ...(a.body ? { bodyType: a.body } : {}),
+    ...(kw ? { vehicleEngine: { '@type': 'EngineSpecification', enginePower: { '@type': 'QuantitativeValue', value: kw, unitCode: 'KWT' } } } : {}),
+    itemCondition: 'https://schema.org/UsedCondition',
+    offers: {
+      '@type': 'Offer', url, price: zahl(a.price), priceCurrency: 'EUR',
+      availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/UsedCondition',
+      seller: { '@type': 'AutoDealer', '@id': `${DOMAIN}/#haendler`, name: B.name },
+    },
   };
 }
 
@@ -371,6 +410,8 @@ ${a.url ? `<p style="margin:24px 0 0"><a class="link" href="${esc(a.url)}"><span
     pfad: `fahrzeug/${slug(a.id)}/`,
     beschreibung: `${a.model}, Erstzulassung ${a.year}, ${[a.power, a.km, a.fuel, a.gearbox].filter(Boolean).join(', ')}, ${a.price}. Besichtigung und Probefahrt bei ${B.name}, ${strasseLang}, ${B.plz} ${B.ort}.`,
     body,
+    ...(BILDER[a.id] ? { bild: `assets/autos/${a.id}-${BILDER[a.id].breiten.includes(1200) ? 1200 : BILDER[a.id].breiten.at(-1)}.webp` } : a.img ? { bild: a.img } : {}),
+    kopfExtra: DOMAIN && !istBeispiel(a) ? `\n<script type="application/ld+json">${JSON.stringify(autoDaten(a)).replace(/</g, '\\u003c')}</script>` : '',
   });
 }
 
@@ -473,5 +514,44 @@ schreib('index.html', startseite());
 schreib('bestand/index.html', bestandseite());
 schreib('assets/studio/wissen.json', JSON.stringify(wissen()));
 for (const a of autos) schreib(`fahrzeug/${slug(a.id)}/index.html`, fahrzeugseite(a));
-if (DOMAIN) schreib('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'bestand/', ...autos.map((a) => `fahrzeug/${slug(a.id)}/`), 'impressum.html', 'datenschutz.html'].map((u) => `<url><loc>${DOMAIN}/${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+const HEUTE = new Date().toISOString().slice(0, 10);
+if (DOMAIN) schreib('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', 'bestand/', ...autos.map((a) => `fahrzeug/${slug(a.id)}/`), 'impressum.html', 'datenschutz.html'].map((u) => `<url><loc>${DOMAIN}/${u}</loc><lastmod>${HEUTE}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+// robots.txt: Vorschau komplett gesperrt, live alles offen (auch für KI-Crawler) außer Werkzeugen und Entwürfen
+schreib('robots.txt', LIVE
+  ? `User-agent: *\nAllow: /\nDisallow: /editor/\nDisallow: /cockpit/\nDisallow: /entwuerfe/\nDisallow: /vorlagen/\n\nSitemap: ${DOMAIN}/sitemap.xml\n`
+  : 'User-agent: *\nDisallow: /\n');
+// llms.txt: kompakte Fassung für KI-Assistenten (ChatGPT, Perplexity, Claude, Gemini)
+if (DOMAIN) {
+  const eur = (n) => n.toLocaleString('de-DE') + ' €';
+  const echte = autos.filter((a) => !istBeispiel(a));
+  schreib('llms.txt', `# ${B.name}
+
+> Gebrauchtwagenhändler in Köln (${strasseLang}, ${B.plz} ${B.ort}). Inhaber: ${B.inhaber}. Gebrauchtwagen mit Garantie bis 24 Monate, DEKRA-Siegel auf Wunsch, dazu Kfz-Gutachten nach Unfall, Kurzzeit- und Exportkennzeichen sowie TÜV und AU. Beratung auf Deutsch, Türkisch und Englisch.
+
+## Kontakt
+- Adresse: ${strasseLang}, ${B.plz} ${B.ort}
+- Telefon: ${B.telefon}
+- WhatsApp: ${B.whatsapp}
+- E-Mail: ${B.email}
+- Öffnungszeiten: ${oeffnung.map((o) => `${o.label} ${o.zeit}`).join(', ')}; Sonntag und feiertags geschlossen
+- Probefahrt und Besichtigung nach Absprache, am schnellsten per WhatsApp
+
+## Leistungen
+- Gebrauchtwagen aller Klassen, vom Kleinwagen bis zur Oberklasse
+- Garantie bis 24 Monate möglich
+- DEKRA-Siegel auf Wunsch (unabhängige Prüfung mit Zustandsbericht)
+- Kfz-Gutachten nach Unfall, Abwicklung mit der gegnerischen Versicherung
+- Kurzzeitkennzeichen (bis 5 Tage) und Exportkennzeichen (14 Tage bis 1 Jahr)
+- TÜV und AU (Hauptuntersuchung und Abgasuntersuchung)
+
+## Aktueller Bestand (Stand ${HEUTE})
+${echte.map((a) => `- [${a.model}](${DOMAIN}/fahrzeug/${slug(a.id)}/): ${eur(zahl(a.price))}, EZ ${a.year}, ${[a.km, a.power, a.fuel, a.gearbox].filter(Boolean).join(', ')}`).join('\n')}
+
+## Seiten
+- [Startseite](${DOMAIN}/)
+- [Kompletter Bestand mit Filter](${DOMAIN}/bestand/)
+- [Inserate bei mobile.de](${B.mobilede})
+- [Impressum](${DOMAIN}/impressum.html)
+`);
+}
 console.log(`gebaut: index.html + bestand/ + ${autos.length} Fahrzeugseiten`);

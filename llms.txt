@@ -1,0 +1,36 @@
+# Autohaus KMC Motors Köln
+
+> Gebrauchtwagenhändler in Köln (Escherstraße 129, 50739 Köln). Inhaber: Kaan Kömürcü. Gebrauchtwagen mit Garantie bis 24 Monate, DEKRA-Siegel auf Wunsch, dazu Kfz-Gutachten nach Unfall, Kurzzeit- und Exportkennzeichen sowie TÜV und AU. Beratung auf Deutsch, Türkisch und Englisch.
+
+## Kontakt
+- Adresse: Escherstraße 129, 50739 Köln
+- Telefon: 0221 2927347513
+- WhatsApp: 0151 21181898
+- E-Mail: kmcmotors@t-online.de
+- Öffnungszeiten: Montag bis Freitag 10–18 Uhr, Samstag 10–16 Uhr; Sonntag und feiertags geschlossen
+- Probefahrt und Besichtigung nach Absprache, am schnellsten per WhatsApp
+
+## Leistungen
+- Gebrauchtwagen aller Klassen, vom Kleinwagen bis zur Oberklasse
+- Garantie bis 24 Monate möglich
+- DEKRA-Siegel auf Wunsch (unabhängige Prüfung mit Zustandsbericht)
+- Kfz-Gutachten nach Unfall, Abwicklung mit der gegnerischen Versicherung
+- Kurzzeitkennzeichen (bis 5 Tage) und Exportkennzeichen (14 Tage bis 1 Jahr)
+- TÜV und AU (Hauptuntersuchung und Abgasuntersuchung)
+
+## Aktueller Bestand (Stand 2026-12-11)
+- [Mercedes-Benz GLC400d 4MATIC AMG Night](https://lmcu-code.github.io/fahrzeug/mercedes-benz-glc400d-4matic-amg-night-2021/): 37.850 €, EZ 01/2021, 95.000 km, 243 kW (330 PS), Diesel
+- [Land Rover Range Rover Sport TDV6 HSE Dynamic](https://lmcu-code.github.io/fahrzeug/land-rover-range-rover-sport-tdv6-hse-dynamic-2018/): 40.850 €, EZ 01/2018, 52.000 km, 190 kW (258 PS), Diesel
+- [Audi S6 TDI](https://lmcu-code.github.io/fahrzeug/audi-s6-tdi-2019/): 34.800 €, EZ 12/2019, 192.000 km, 257 kW (349 PS), Diesel
+- [Land Rover Range Rover Velar D300 R-Dynamic](https://lmcu-code.github.io/fahrzeug/land-rover-range-rover-velar-d300-r-dynamic-2022/): 31.850 €, EZ 11/2022, 120.000 km, 221 kW (300 PS), Diesel
+- [Maserati Levante 3.0d Q4](https://lmcu-code.github.io/fahrzeug/maserati-levante-3-0d-q4-2016/): 25.850 €, EZ 10/2016, 188.000 km, 202 kW (275 PS), Diesel
+- [Hyundai i30 1.5 Hybrid DCT](https://lmcu-code.github.io/fahrzeug/hyundai-i30-1-5-hybrid-dct-2023/): 16.850 €, EZ 07/2023, 30.000 km, 118 kW (160 PS), Hybrid (Benzin/Elektro), Doppelkupplung (DCT)
+- [Mercedes-Benz S350d BlueTEC 4MATIC AMG](https://lmcu-code.github.io/fahrzeug/mercedes-benz-s350d-bluetec-4matic-amg-2011/): 10.850 €, EZ 06/2011, 393.000 km, 190 kW (258 PS), Diesel
+- [Mercedes-Benz Sprinter 308 CDI Automatik](https://lmcu-code.github.io/fahrzeug/mercedes-benz-sprinter-308-cdi-automatik-2001/): 23.850 €, EZ 08/2001, 182.000 km, 60 kW (82 PS), Diesel, Automatik
+- [Opel Adam 1.0 Jam](https://lmcu-code.github.io/fahrzeug/opel-adam-1-0-jam-2014/): 5.850 €, EZ 11/2014, 116.000 km, 66 kW (90 PS), Benzin
+
+## Seiten
+- [Startseite](https://lmcu-code.github.io/)
+- [Kompletter Bestand mit Filter](https://lmcu-code.github.io/bestand/)
+- [Inserate bei mobile.de](https://home.mobile.de/AUTOHAUSKMCMOTORSKOELN)
+- [Impressum](https://lmcu-code.github.io/impressum.html)
