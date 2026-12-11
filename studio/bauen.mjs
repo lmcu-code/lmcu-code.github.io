@@ -16,6 +16,11 @@ const slug = (x) => String(x).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 
 const strasseLang = B.strasse.replace(/str\.\s*/i, 'straße ');
 const adresseQ = enc(`${B.strasse}, ${B.plz} ${B.ort}`);
 const wa = (t) => `https://wa.me/${B.whatsappLink}?text=${enc(t)}`;
+// WhatsApp-Nachrichten gehen direkt an den Inhaber: persönlich, mit Absätzen und ein paar Emojis
+const NACHNAME = String(B.inhaber || '').trim().split(/\s+/).pop();
+const HALLO = NACHNAME ? `Hallo Herr ${NACHNAME} 👋` : 'Hallo 👋';
+const waText = (...zeilen) => wa([HALLO, '', ...zeilen].join('\n'));
+const WA_FRAGE = waText('ich habe eine Frage: ');
 const TAGNR = { Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6, Sunday: 0 };
 const TAGE = { Monday: 'Mo', Tuesday: 'Di', Wednesday: 'Mi', Thursday: 'Do', Friday: 'Fr', Saturday: 'Sa', Sunday: 'So' };
 const zeitText = (v, b) => `${v.replace(':00', '')}–${b.replace(':00', '')} Uhr`;
@@ -74,7 +79,7 @@ function kopf(basis, aktiv = '') {
 <div class="wrap top__in">
 <a class="top__logo" href="${basis || './'}"><img src="${basis}assets/logo/kmc-logo.svg" alt="KMC Motors Köln, zur Startseite" width="946" height="268"></a>
 <nav class="top__nav" aria-label="Hauptnavigation"><a href="${basis}bestand/"${ak('bestand')}>Bestand</a><a href="${h}#leistungen">Leistungen</a><a href="${h}#ablauf">Ablauf</a><a href="${h}#kontakt">Kontakt</a></nav>
-<div class="top__act"><button class="modus" type="button" data-modus-knopf aria-pressed="false" aria-label="Helles Design" title="Hell / Dunkel"><svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z"/></svg></button><a class="top__bestand" href="${basis}bestand/"${ak('bestand')}>Bestand</a><a class="top__tel" href="tel:${B.telefonLink}">${esc(B.telefon)}</a><a class="btn" href="${wa('Hallo KMC Motors, ich habe eine Frage.')}">Anfragen</a></div>
+<div class="top__act"><button class="modus" type="button" data-modus-knopf aria-pressed="false" aria-label="Helles Design" title="Hell / Dunkel"><svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6z"/></svg></button><a class="top__bestand" href="${basis}bestand/"${ak('bestand')}>Bestand</a><a class="top__tel" href="tel:${B.telefonLink}">${esc(B.telefon)}</a><a class="btn" href="${WA_FRAGE}">Anfragen</a></div>
 </div>
 </header>`;
 }
@@ -101,7 +106,7 @@ function assistent(basis) {
 }
 
 function leiste() {
-  return `<nav class="dock" aria-label="Schnellkontakt"><a href="tel:${B.telefonLink}">Anrufen</a><a href="${wa('Hallo KMC Motors, ich habe eine Frage.')}">WhatsApp</a></nav>`;
+  return `<nav class="dock" aria-label="Schnellkontakt"><a href="tel:${B.telefonLink}">Anrufen</a><a href="${WA_FRAGE}">WhatsApp</a></nav>`;
 }
 
 const istBeispiel = (a) => a.sample !== false;
@@ -128,7 +133,7 @@ const datenAttr = (a, i) => ` data-body="${esc(a.body || '')}" data-fuel="${esc(
 // Kraftstoff für den Filter zusammenfassen: „Hybrid (Benzin/Elektro)“ → „Hybrid“
 const kraftstoff = (a) => (/hybrid/i.test(a.fuel || '') ? 'Hybrid' : /elektro/i.test(a.fuel || '') ? 'Elektro' : a.fuel || '');
 const bild = (basis, src) => `${basis}${src}`;
-const waAuto = (a) => wa(`Hallo KMC Motors, ich interessiere mich für den ${a.model}${istBeispiel(a) ? ' (Beispielfahrzeug)' : ''}, ${a.price}, Fahrzeug-ID ${a.id}. Wann kann ich ihn ansehen?`);
+const waAuto = (a) => waText(`ich habe auf Ihrer Website den ${a.model}${istBeispiel(a) ? ' (Beispielfahrzeug)' : ''} gesehen und bin interessiert 🚗✨`, '', `💶 ${a.price}`, `🔗 ${DOMAIN}/fahrzeug/${slug(a.id)}/`, '', 'Ist er noch da? Wann könnte ich ihn mir anschauen? 🙂', '', 'Viele Grüße');
 const ezJahr = (a) => a.year;
 // Platz im Bestand: erstes Auto groß, zwei daneben halb, Rest in Dritteln
 const platz = (i) => (i === 0 ? ' car--gross' : i < 3 ? ' car--halb' : '');
@@ -268,7 +273,7 @@ ${oeffnung.map((o, i) => `<tr data-tage="${cfg.betrieb.oeffnungszeiten[i].tage.m
 </tbody></table>
 <ul class="direct">
 <li><a href="tel:${B.telefonLink}"><span class="direct__k">Anrufen</span><span class="direct__v">${esc(B.telefon)}</span></a></li>
-<li><a href="${wa('Hallo KMC Motors, ich habe eine Frage.')}"><span class="direct__k">WhatsApp</span><span class="direct__v">${esc(B.whatsapp)}</span></a></li>
+<li><a href="${WA_FRAGE}"><span class="direct__k">WhatsApp</span><span class="direct__v">${esc(B.whatsapp)}</span></a></li>
 <li><a href="mailto:${esc(B.email)}"><span class="direct__k">E-Mail</span><span class="direct__v">${esc(B.email)}</span></a></li>
 </ul>
 </div>
@@ -282,7 +287,7 @@ ${oeffnung.map((o, i) => `<tr data-tage="${cfg.betrieb.oeffnungszeiten[i].tage.m
 </div>
 </div>
 <div class="wrap">
-<form class="ask" data-ask="${B.whatsappLink}" aria-labelledby="anfrage-titel">
+<form class="ask" data-ask="${B.whatsappLink}" data-hallo="${esc(HALLO)}" aria-labelledby="anfrage-titel">
 <div class="ask__intro"><h3 id="anfrage-titel" class="ask__h"><b>Anfrage.</b>Antwort meist am selben Tag.</h3><p>Sie füllen kurz aus, wir bekommen Ihre Nachricht per WhatsApp. Lieber telefonieren? <a href="tel:${B.telefonLink}">${esc(B.telefon)}</a></p></div>
 <div class="ask__form">
 <fieldset><legend>Worum geht es?</legend><div class="ask__pills">${['Besichtigung', 'Probefahrt', 'Gutachten', 'Kennzeichen', 'TÜV und AU'].map((t, i) => `<button type="button" aria-pressed="${!i}">${t}</button>`).join('')}</div></fieldset>
@@ -422,7 +427,7 @@ ${sortiert.map((a, i) => karte(a, i, basis, true)).join('\n')}
 <section class="bs__suchauftrag" aria-labelledby="sa-titel">
 <div class="wrap bs__sa">
 <div><h2 id="sa-titel" class="bs__sa-h">Nicht das Richtige dabei?</h2><p>Sagen Sie uns, was Sie suchen: Marke, Budget, Kilometer. Wir melden uns, sobald etwas Passendes reinkommt.</p></div>
-<div class="bs__sa-act"><a class="btn btn--lg" href="${wa('Hallo KMC Motors, ich suche ein Auto: ')}">Suchauftrag per WhatsApp</a><a class="link" href="${esc(B.mobilede)}"><span>Alle Fotos bei mobile.de</span>${PFEIL}</a></div>
+<div class="bs__sa-act"><a class="btn btn--lg" href="${waText('ich suche gerade ein Auto 🔎', '', '🚗 Marke/Modell: ', '💶 Budget bis: ', '🛣️ Kilometer bis: ', '', 'Melden Sie sich gern, wenn etwas Passendes reinkommt 🙏')}">Suchauftrag per WhatsApp</a><a class="link" href="${esc(B.mobilede)}"><span>Alle Fotos bei mobile.de</span>${PFEIL}</a></div>
 </div>
 </section>
 </main>`;
@@ -443,7 +448,7 @@ function wissen() {
   return {
     stand: new Date().toISOString().slice(0, 10),
     assistent: { endpoint: cfg.assistent?.endpoint || '' },
-    betrieb: { name: B.name, strasse: strasseLang, plz: B.plz, ort: B.ort, telefon: B.telefon, telefonLink: B.telefonLink, whatsapp: B.whatsapp, whatsappLink: B.whatsappLink, email: B.email, mobilede: B.mobilede,
+    betrieb: { name: B.name, hallo: HALLO, strasse: strasseLang, plz: B.plz, ort: B.ort, telefon: B.telefon, telefonLink: B.telefonLink, whatsapp: B.whatsapp, whatsappLink: B.whatsappLink, email: B.email, mobilede: B.mobilede,
       route: `https://www.google.com/maps/dir/?api=1&destination=${adresseQ}`, sprachen: ['Deutsch', 'Türkçe', 'English'],
       zeiten: cfg.betrieb.oeffnungszeiten.map((o) => ({ d: o.tage.map((t) => TAGNR[t]), v: o.von, b: o.bis })), zeitenText: oeffnung.map((o) => `${o.label}: ${o.zeit}`).concat('Sonntag und feiertags geschlossen') },
     leistungen: {

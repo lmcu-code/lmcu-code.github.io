@@ -230,7 +230,10 @@
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const f = (n) => form.elements[n].value.trim();
-      const txt = ['Hallo KMC Motors,', `es geht um: ${thema}.`, f('auto') ? `Fahrzeug: ${f('auto')}.` : '', f('termin') ? `Wunschtermin: ${f('termin')}.` : '', f('tel') ? `Rückruf gern unter ${f('tel')}.` : '', f('name') ? `Viele Grüße, ${f('name')}` : ''].filter(Boolean).join(' ');
+      const EMO = { Besichtigung: ['mir gern ein Auto bei Ihnen anschauen', '👀'], Probefahrt: ['gern eine Probefahrt machen', '🚗💨'], Gutachten: ['gern ein Kfz-Gutachten machen lassen', '📋'], Kennzeichen: ['gern ein Kennzeichen bei Ihnen holen', '🪪'], 'TÜV und AU': ['gern einen Termin für TÜV und AU machen', '🔧'] };
+      const [was, emo] = EMO[thema] || [thema, '🙂'];
+      const details = [f('auto') && `🚗 Fahrzeug: ${f('auto')}`, f('termin') && `📅 Wunschtermin: ${f('termin')}`, f('tel') && `📞 Rückruf gern unter: ${f('tel')}`].filter(Boolean);
+      const txt = [form.dataset.hallo || 'Hallo 👋', '', `ich würde ${was} ${emo}`, ...(details.length ? ['', ...details] : []), '', 'Viele Grüße' + (f('name') ? `\n${f('name')}` : '')].join('\n');
       window.open(`https://wa.me/${form.dataset.ask}?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
     });
   }

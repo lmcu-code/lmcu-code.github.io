@@ -47,7 +47,9 @@
   /* ---------- Bausteine fürs Fenster ---------- */
   const el = (tag, klasse, text) => { const x = document.createElement(tag); if (klasse) x.className = klasse; if (text != null) x.textContent = text; return x; };
   const nachUnten = () => verlauf.scrollTo({ top: verlauf.scrollHeight, behavior: ruhig ? 'auto' : 'smooth' });
-  const wa = (t) => `https://wa.me/${W.betrieb.whatsappLink}?text=${encodeURIComponent(t)}`;
+  // Nachrichten persönlich an den Inhaber: „Hallo KMC Motors, ich …“ wird zu „Hallo Herr … 👋⏎⏎ich …“
+  const persoenlich = (t) => t.replace(/^Hallo KMC Motors,\s*/, () => `${W.betrieb.hallo || 'Hallo 👋'}\n\n`);
+  const wa = (t) => `https://wa.me/${W.betrieb.whatsappLink}?text=${encodeURIComponent(persoenlich(t))}`;
   const euro = (n) => n.toLocaleString('de-DE') + ' €';
 
   function nutzer(text) {
@@ -172,7 +174,8 @@
   }
 
   const kontaktLinks = (text) => ({ links: [{ t: 'Per WhatsApp fragen', href: wa(text), haupt: true }, { t: `Anrufen: ${W.betrieb.telefon}`, href: `tel:${W.betrieb.telefonLink}` }] });
-  const anfrageText = (a, was = 'Besichtigung') => `Hallo KMC Motors, ich interessiere mich für den ${a.model}, ${a.preisText} (Fahrzeug-ID ${a.id}). Ich hätte gern einen Termin zur ${was}.`;
+  const anfrageText = (a, was = 'Besichtigung') => [`Hallo KMC Motors, ${was === 'Probefahrt' ? `ich würde gern den ${a.model} Probe fahren 🚗💨` : `ich würde mir gern den ${a.model} bei Ihnen anschauen 👀`}`, '',
+    `💶 ${a.preisText}`, `🔗 ${new URL(basis + a.url, location.href).href}`, '', 'Wann hätten Sie Zeit? 🙂', '', 'Viele Grüße'].join('\n');
 
   // Antwort aus der lokalen Logik
   function antworte(frage) {
@@ -190,14 +193,14 @@
     if (hat(n, ' hallo', ' hi ', ' hey', 'moin', 'servus', 'guten tag', 'guten morgen', 'guten abend', 'merhaba', 'selam', 'hello') && n.trim().split(' ').length <= 4 && !istSuche(n, f))
       return ['Hallo! Ich helfe Ihnen gern bei Fragen zu unseren Autos, Öffnungszeiten und Leistungen.', { chips: ['Welche SUVs habt ihr?', 'Autos unter 15.000 €', 'Habt ihr heute offen?'] }];
     if (hat(n, 'danke', 'dankeschoen', 'super', 'top', 'perfekt', 'tesekkur', 'thanks') && n.trim().split(' ').length <= 4)
-      return ['Gern! Wenn Sie ein Auto ansehen möchten, schreiben Sie uns einfach kurz.', kontaktLinks('Hallo KMC Motors, ich habe eine Frage.')];
+      return ['Gern! Wenn Sie ein Auto ansehen möchten, schreiben Sie uns einfach kurz.', kontaktLinks('Hallo KMC Motors, ich habe eine Frage: ')];
 
     // Probefahrt / Termin
     if (hat(n, 'probefahrt', 'probe fahren', 'probefahren', 'besichtig', 'anschauen', 'ansehen', 'termin', 'vorbeikommen', 'reservier')) {
       const a = f.modell[0] || (letzteAutos.length === 1 && letzteAutos[0]);
       const was = hat(n, 'probe') ? 'Probefahrt' : 'Besichtigung';
       if (a) return [`Gern! Für den ${a.model} machen wir die ${was} am besten direkt per WhatsApp aus. Die Nachricht ist schon vorbereitet.`, { autos: [a] }, kontaktLinks(anfrageText(a, was)), L.probefahrt];
-      return [`${L.probefahrt} Für welches Auto?`, { chips: W.autos.slice(0, 4).map((x) => `Probefahrt ${x.model.replace(x.make + ' ', '')}`) }, kontaktLinks(`Hallo KMC Motors, ich möchte gern einen Termin zur ${was}.`)];
+      return [`${L.probefahrt} Für welches Auto?`, { chips: W.autos.slice(0, 4).map((x) => `Probefahrt ${x.model.replace(x.make + ' ', '')}`) }, kontaktLinks(`Hallo KMC Motors, ich hätte gern einen Termin zur ${was} ${was === 'Probefahrt' ? '🚗💨' : '👀'}\n\n🚗 Auto: \n📅 Wunschtermin: `)];
     }
 
     // Ein bestimmtes Auto
@@ -222,14 +225,14 @@
 
     // Kontakt
     if (hat(n, 'telefon', 'nummer', 'anrufen', 'whatsapp', 'e-mail', 'email', ' mail', 'kontakt', 'erreich', 'rueckruf'))
-      return ['So erreichen Sie uns:', { liste: [`Telefon: ${B.telefon}`, `WhatsApp: ${B.whatsapp}`, `E-Mail: ${B.email}`] }, kontaktLinks('Hallo KMC Motors, ich habe eine Frage.')];
+      return ['So erreichen Sie uns:', { liste: [`Telefon: ${B.telefon}`, `WhatsApp: ${B.whatsapp}`, `E-Mail: ${B.email}`] }, kontaktLinks('Hallo KMC Motors, ich habe eine Frage: ')];
 
     // Leistungen
-    if (hat(n, 'garantie', 'gewaehrleistung')) return [L.garantie, kontaktLinks('Hallo KMC Motors, ich habe eine Frage zur Garantie.')];
+    if (hat(n, 'garantie', 'gewaehrleistung')) return [L.garantie, kontaktLinks('Hallo KMC Motors, ich hätte eine Frage zur Garantie 🛡️\n\n')];
     if (hat(n, 'dekra', 'siegel', 'zustandsbericht', 'geprueft', 'pruefbericht')) return [L.dekra];
-    if (hat(n, 'gutachten', 'unfall', 'schaden', 'versicherung', 'wertminderung', 'gutachter')) return [L.gutachten, kontaktLinks('Hallo KMC Motors, ich brauche ein Kfz-Gutachten.')];
-    if (hat(n, 'kennzeichen', 'kurzzeit', 'ueberfuehrung', 'export', 'zulassung', 'anmelden', 'ausland')) return [L.kennzeichen, kontaktLinks('Hallo KMC Motors, ich brauche ein Kennzeichen.')];
-    if (hat(n, 'tuev', ' hu ', ' au ', 'hauptuntersuchung', 'abgasuntersuchung', 'plakette')) return [L.tuev, kontaktLinks('Hallo KMC Motors, ich hätte gern einen Termin für TÜV und AU.')];
+    if (hat(n, 'gutachten', 'unfall', 'schaden', 'versicherung', 'wertminderung', 'gutachter')) return [L.gutachten, kontaktLinks('Hallo KMC Motors, ich bräuchte ein Kfz-Gutachten 📋\n\nWas ist passiert: ')];
+    if (hat(n, 'kennzeichen', 'kurzzeit', 'ueberfuehrung', 'export', 'zulassung', 'anmelden', 'ausland')) return [L.kennzeichen, kontaktLinks('Hallo KMC Motors, ich bräuchte ein Kennzeichen 🪪\n\nKurzzeit oder Export: ')];
+    if (hat(n, 'tuev', ' hu ', ' au ', 'hauptuntersuchung', 'abgasuntersuchung', 'plakette')) return [L.tuev, kontaktLinks('Hallo KMC Motors, ich hätte gern einen Termin für TÜV und AU 🔧\n\n🚗 Auto: \n📅 Wunschtermin: ')];
     if (hat(n, 'tuerkisch', 'englisch', 'english', 'turkce', 'sprache', 'sprechen sie', 'sprecht ihr')) return [`Wir beraten Sie auf ${B.sprachen.join(', ')}.`];
     if (hat(n, 'leistung', 'service', 'was bietet', 'was macht ihr', 'was koennt ihr'))
       return ['Neben dem Verkauf bieten wir:', { liste: ['Garantie bis 24 Monate', 'DEKRA-Siegel auf Wunsch', 'Kfz-Gutachten nach Unfall', 'Kurzzeit- und Exportkennzeichen', 'TÜV und AU'] }, { chips: ['Gibt es Garantie?', 'Gutachten nach Unfall', 'Exportkennzeichen'] }];
@@ -238,7 +241,7 @@
     if (hat(n, 'finanzier', 'raten', 'kredit', 'leasing', 'monatlich', 'ratenkauf'))
       return ['Zu Finanzierung und Raten kann ich Ihnen hier nichts Verbindliches sagen. Fragen Sie das Team direkt, dann bekommen Sie eine echte Auskunft.', kontaktLinks(`Hallo KMC Motors, ich habe eine Frage zur Finanzierung${letzteAutos[0] ? ` für den ${letzteAutos[0].model}` : ''}.`)];
     if (hat(n, 'inzahlung', 'in zahlung', 'eintausch', 'ankauf', 'mein auto verkaufen', 'auto verkaufen', 'kauft ihr', 'kaufen sie auch'))
-      return ['Ob und zu welchem Preis wir Ihr Auto nehmen, klärt das Team am besten direkt mit Ihnen, am schnellsten mit ein paar Fotos per WhatsApp.', kontaktLinks('Hallo KMC Motors, ich möchte mein Auto verkaufen bzw. in Zahlung geben. Marke/Modell: , Baujahr: , km: ')];
+      return ['Ob und zu welchem Preis wir Ihr Auto nehmen, klärt das Team am besten direkt mit Ihnen, am schnellsten mit ein paar Fotos per WhatsApp.', kontaktLinks('Hallo KMC Motors, ich würde mein Auto gern verkaufen bzw. in Zahlung geben 🚗\n\n🚗 Marke/Modell: \n📅 Baujahr: \n🛣️ Kilometer: \n\nFotos schicke ich gleich mit 📸')];
     if (hat(n, 'verhandel', 'rabatt', 'nachlass', 'letzter preis', 'preis runter', 'festpreis'))
       return ['Über den Preis spricht das Team gern persönlich mit Ihnen.', kontaktLinks(`Hallo KMC Motors, ich interessiere mich für ${letzteAutos[0] ? `den ${letzteAutos[0].model}` : 'eines Ihrer Autos'}.`)];
 
@@ -246,7 +249,7 @@
     if (f.fehltMarke) {
       const m = NAMEN[f.fehltMarke] || f.fehltMarke[0].toUpperCase() + f.fehltMarke.slice(1);
       return [`Einen ${m} haben wir gerade nicht im Bestand. Der Bestand wechselt aber oft, wir melden uns gern, wenn einer reinkommt.`,
-        { links: [{ t: 'Suchauftrag per WhatsApp', href: wa(`Hallo KMC Motors, ich suche einen ${m}. Bitte melden Sie sich, wenn einer reinkommt.`), haupt: true }, { t: 'Ganzen Bestand ansehen', href: `${basis}bestand/` }] }];
+        { links: [{ t: 'Suchauftrag per WhatsApp', href: wa(`Hallo KMC Motors, ich suche gerade einen ${m} 🔎\n\nMelden Sie sich gern, wenn einer reinkommt 🙏`), haupt: true }, { t: 'Ganzen Bestand ansehen', href: `${basis}bestand/` }] }];
     }
 
     // Bestand
@@ -258,7 +261,7 @@
         return [`Dazu habe ich gerade nichts im Bestand${was ? ` (${was})` : ''}. Oft kommt in wenigen Tagen etwas Passendes rein.`,
           ohnePreis.length ? `Am nächsten dran ist der ${ohnePreis[0].model} für ${ohnePreis[0].preisText}.` : null,
           ohnePreis.length ? { autos: [ohnePreis[0]] } : null,
-          { links: [{ t: 'Suchauftrag per WhatsApp', href: wa(`Hallo KMC Motors, ich suche: ${was || frage}. Bitte melden Sie sich, wenn etwas reinkommt.`), haupt: true }, { t: 'Ganzen Bestand ansehen', href: `${basis}bestand/` }] }];
+          { links: [{ t: 'Suchauftrag per WhatsApp', href: wa(`Hallo KMC Motors, ich suche gerade ein Auto 🔎\n\n🚗 ${was || frage}\n\nMelden Sie sich gern, wenn etwas Passendes reinkommt 🙏`), haupt: true }, { t: 'Ganzen Bestand ansehen', href: `${basis}bestand/` }] }];
       }
       letzteAutos = liste.slice(0, 3);
       const kopf = was ? `${liste.length === 1 ? 'Passend dazu habe ich ein Auto' : `Passend dazu habe ich ${liste.length} Autos`} (${was}):` : `Wir haben gerade ${liste.length} Autos im Bestand. Eine Auswahl:`;
@@ -301,7 +304,7 @@
     } catch { teile = null; }
     if (!teile) teile = [
       'Das kann ich Ihnen nicht sicher beantworten. Am besten fragen Sie das Team direkt, die Antwort kommt meist am selben Tag.',
-      W ? kontaktLinks(`Hallo KMC Motors, ich habe eine Frage: ${frage}`) : null,
+      W ? kontaktLinks(`Hallo KMC Motors, ich habe eine Frage 🙂\n\n${frage}`) : null,
       { chips: ['Welche Autos habt ihr?', 'Öffnungszeiten', 'Wo seid ihr?'] }];
     gespraech.push({ rolle: 'kunde', text: frage });
     const warte = Math.max(0, (ruhig ? 0 : 420) - (performance.now() - start));
